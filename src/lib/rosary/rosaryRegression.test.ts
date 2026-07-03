@@ -6,9 +6,14 @@ import {
   beginnerResourceLink,
   beginnerRosaryRoute,
   beginnerStartLinks,
-  rosaryStructureParts,
 } from "@/content/beginner-rosary";
 import { prayersById } from "@/content/prayers";
+import {
+  getNextRosaryMapPartId,
+  getPreviousRosaryMapPartId,
+  getRosaryMapPartById,
+  rosaryMapParts,
+} from "@/content/rosary-map";
 import { buildRosaryFlow } from "@/lib/rosary/buildRosaryFlow";
 import { normalizeGuideCardLayoutOptions } from "@/lib/rosary/cardUtils";
 import { appendCommonSaintInvocations, commonSaintInvocations } from "@/lib/rosary/commonSaintInvocations";
@@ -188,7 +193,7 @@ describe("beginner Rosary onboarding content", () => {
     expect(pageText).toContain("The repeated prayers help you slow down");
   });
 
-  it("includes beginner FAQ, Rosary structure, and Start here links without dead feature routes", () => {
+  it("includes beginner FAQ, Rosary map data, and Start here links without dead feature routes", () => {
     expect(beginnerFaqs.map((faq) => faq.question)).toEqual([
       "Do I have to be Catholic to pray the Rosary?",
       "Is praying the Rosary worshiping Mary?",
@@ -201,13 +206,17 @@ describe("beginner Rosary onboarding content", () => {
     expect(beginnerFaqs.find((faq) => faq.question.includes("worshiping Mary"))?.answer).toContain(
       "Catholics worship God alone",
     );
-    expect(rosaryStructureParts.map((part) => part.title)).toEqual([
-      "Crucifix",
-      "First large bead",
-      "Three small beads",
-      "Decades",
-      "Mysteries",
-      "Closing prayers",
+    expect(rosaryMapParts.map((part) => part.id)).toEqual([
+      "crucifix",
+      "first-large-bead",
+      "opening-hail-marys",
+      "centerpiece",
+      "mystery",
+      "decade-large-bead",
+      "ten-small-beads",
+      "between-decades",
+      "closing-prayers",
+      "saint-invocations",
     ]);
     expect(beginnerStartLinks.every((link) => isKnownRouteOrPageAnchor(link.href))).toBe(true);
     expect(beginnerStartLinks.map((link) => link.href)).toEqual([
@@ -216,6 +225,33 @@ describe("beginner Rosary onboarding content", () => {
       "#parts",
     ]);
     expect(beginnerResourceLink.href).toBe(beginnerRosaryRoute);
+  });
+
+  it("keeps interactive Rosary map parts complete, unique, and navigable", () => {
+    const ids = rosaryMapParts.map((part) => part.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(
+      rosaryMapParts.every(
+        (part) =>
+          part.id &&
+          part.title &&
+          part.shortLabel &&
+          part.whatItIs &&
+          part.usualPrayer &&
+          part.whyItMatters &&
+          part.requiredOrOptional,
+      ),
+    ).toBe(true);
+    expect(rosaryMapParts.some((part) => part.id === "saint-invocations")).toBe(true);
+    expect(getRosaryMapPartById("mystery").whyItMatters).toContain("meditation on Christ");
+    expect(getRosaryMapPartById("saint-invocations").beginnerTip).toContain(
+      "Catholics worship God alone",
+    );
+    expect(getNextRosaryMapPartId("crucifix")).toBe("first-large-bead");
+    expect(getPreviousRosaryMapPartId("crucifix")).toBe("saint-invocations");
+    expect(getNextRosaryMapPartId("saint-invocations")).toBe("crucifix");
+    expect(getPreviousRosaryMapPartId("not-a-part")).toBe("crucifix");
   });
 });
 

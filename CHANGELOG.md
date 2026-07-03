@@ -8,6 +8,9 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Added an interactive Rosary map to the beginner page so users can click or tap parts of the Rosary and learn what each part means.
+- Added structured Rosary map explanations for the crucifix, opening beads, centerpiece, mysteries, decade beads, between-decade prayers, closing prayers, and optional saint invocations.
+- Added map/list selection and Previous/Next navigation for the beginner Rosary map while keeping the homepage Learn the parts CTA pointed to `/learn/rosary#parts`.
 - Added a beginner-friendly "New to the Rosary?" homepage path for people who are new, curious, or joining a group Rosary for the first time.
 - Added a `/learn/rosary` "What is the Rosary?" page with plain-language explanations of the Rosary, mysteries, repeated prayers, physical beads, and following along respectfully.
 - Added a concise beginner FAQ explaining Catholic worship, Marian intercession, repeated prayers, beads, losing your place, unfamiliar group prayers, and listening the first time.

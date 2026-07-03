@@ -5,8 +5,8 @@ import {
   beginnerPageIntro,
   beginnerPageSections,
   beginnerStartLinks,
-  rosaryStructureParts,
 } from "@/content/beginner-rosary";
+import { InteractiveRosaryMap } from "@/components/learn/InteractiveRosaryMap";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 
@@ -97,23 +97,15 @@ export default function BeginnerRosaryPage() {
             Learn the parts
           </p>
           <h2 className="mt-3 text-3xl font-bold text-blue-900">
-            A simple Rosary structure
+            Interactive Rosary map
           </h2>
           <p className="mt-4 text-lg leading-8 text-slate-700">
-            You can think of the Rosary as a path. The beads help mark where
-            you are, and this site can guide the same order from your phone.
+            You can think of the Rosary as a path. Tap a part of the diagram to
+            learn what it is, what prayer usually happens there, why it
+            matters, and which customs may vary from group to group.
           </p>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rosaryStructureParts.map((part) => (
-            <Card key={part.title} className="h-full">
-              <h3 className="text-xl font-semibold text-blue-900">
-                {part.title}
-              </h3>
-              <p className="mt-3 leading-7 text-slate-700">{part.body}</p>
-            </Card>
-          ))}
-        </div>
+        <InteractiveRosaryMap />
       </section>
 
       <section id="faq" className="mt-12 scroll-mt-24">

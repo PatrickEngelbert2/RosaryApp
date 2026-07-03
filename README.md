@@ -10,6 +10,7 @@ Current Vercel deployment: [walktherosary.vercel.app](https://walktherosary.verc
 
 - Pray the Rosary from the website.
 - Learn what the Rosary is through a beginner-friendly "New to the Rosary?" path.
+- Explore an interactive Rosary map that explains the crucifix, beads, mysteries, closing prayers, and optional saint invocations.
 - Create a saved guide quickly with the Quick Builder wizard.
 - Build custom rosary guides.
 - Choose today's mysteries or manually select a mystery set.
@@ -79,7 +80,7 @@ $env:NO_OPEN="1"; npm start
 ## Important Routes
 
 - `/` - Home
-- `/learn/rosary` - Beginner-friendly explanation of the Rosary and how to follow along
+- `/learn/rosary` - Beginner-friendly explanation of the Rosary, including the interactive Rosary map
 - `/builder` - Build and save a Rosary guide with the Quick Builder or Custom Builder
 - `/pray` - Static default Rosary flow
 - `/pray/custom` - Pray a saved custom Rosary

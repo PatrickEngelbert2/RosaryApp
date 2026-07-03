@@ -23,6 +23,7 @@ This is Walk the Rosary, a Catholic Rosary website for helping people pray the R
 - Build clean reusable components for shared UI and Rosary-specific presentation.
 - Keep mobile readability high, especially for prayer text and step-by-step flows.
 - Keep beginner doorway content warm and plainspoken for non-Catholics, new Catholics, and people who feel they should already know the Rosary. Do not assume prior Catholic vocabulary without explanation.
+- Keep the interactive Rosary map educational in v1. Do not turn it into full bead-by-bead prayer mode or first-Rosary guided mode unless explicitly requested.
 
 ## Content Guidance
 

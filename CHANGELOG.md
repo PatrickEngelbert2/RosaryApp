@@ -8,6 +8,9 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Corrected the interactive Rosary map bead structure so the opening strand includes the second large bead before the centerpiece and clearly leads into the decade loop.
+- Updated the main loop so each of the five decades visibly shows exactly ten Hail Mary beads, for fifty total decade beads.
+- Preserved generous click and tap zones around grouped decade beads and large beads while making the visible bead counts accurate.
 - Redesigned the interactive Rosary map to use a simpler, more recognizable rosary shape with a crucifix, opening strand, centerpiece, five-decade loop, large beads, and grouped decade segments.
 - Reduced visual bead clutter by representing each decade as a clean segment instead of cramming every Hail Mary bead into the diagram.
 - Improved clickable and tappable map zones, selected/hover/focus states, and beginner copy while keeping the map educational rather than a full prayer mode.

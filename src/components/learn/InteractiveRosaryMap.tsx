@@ -10,54 +10,18 @@ import {
   rosaryMapParts,
   type RosaryMapPartId,
 } from "@/content/rosary-map";
-
-type DiagramPoint = {
-  cx: number;
-  cy: number;
-  r: number;
-};
-
-type DecadeSegment = {
-  id: string;
-  d: string;
-};
-
-const decadeSegments: DecadeSegment[] = [
-  {
-    id: "upper-left",
-    d: "M306 84 C238 88 178 127 143 188",
-  },
-  {
-    id: "left-lower",
-    d: "M122 247 C111 328 142 408 207 456",
-  },
-  {
-    id: "lower",
-    d: "M251 482 C297 505 343 505 389 482",
-  },
-  {
-    id: "right-lower",
-    d: "M433 456 C498 408 529 328 518 247",
-  },
-  {
-    id: "upper-right",
-    d: "M497 188 C462 127 402 88 334 84",
-  },
-];
-
-const decadeLargeBeads: DiagramPoint[] = [
-  { cx: 320, cy: 84, r: 16 },
-  { cx: 526, cy: 220, r: 16 },
-  { cx: 415, cy: 470, r: 16 },
-  { cx: 225, cy: 470, r: 16 },
-  { cx: 114, cy: 220, r: 16 },
-];
-
-const openingBeads: DiagramPoint[] = [
-  { cx: 320, cy: 586, r: 10 },
-  { cx: 320, cy: 625, r: 10 },
-  { cx: 320, cy: 664, r: 10 },
-];
+import {
+  centerpiecePoint,
+  crucifixHitBox,
+  decadeBeadGroups,
+  decadeLargeBeads,
+  openingHailMaryBeads,
+  openingOurFatherBead,
+  openingTransitionLargeBead,
+  rosaryLoopPath,
+  type DecadeBeadGroup,
+  type RosaryMapPoint,
+} from "@/components/learn/rosaryMapGeometry";
 
 const mapPartLabels: Record<RosaryMapPartId, string> = {
   crucifix: "Select the Crucifix",
@@ -66,7 +30,7 @@ const mapPartLabels: Record<RosaryMapPartId, string> = {
   centerpiece: "Select the centerpiece",
   mystery: "Select the mystery announcement",
   "decade-large-bead": "Select the large beads of the decades",
-  "ten-small-beads": "Select the decade bead segments",
+  "ten-small-beads": "Select the ten Hail Mary beads of the decades",
   "between-decades": "Select the prayers between decades",
   "closing-prayers": "Select the closing prayers",
   "saint-invocations": "Select saint invocations",
@@ -102,7 +66,7 @@ export function InteractiveRosaryMap() {
         <div>
           <div className="rounded-xl border border-blue-900/10 bg-cream-50 p-3 sm:p-4">
             <svg
-              viewBox="0 0 640 780"
+              viewBox="0 0 640 900"
               className="h-auto w-full"
               aria-labelledby={`${titleId} ${descriptionId}`}
             >
@@ -114,21 +78,21 @@ export function InteractiveRosaryMap() {
               </desc>
 
               <path
-                d="M320 84 C190 88 104 196 114 320 C124 448 229 512 320 512 C411 512 516 448 526 320 C536 196 450 88 320 84"
+                d={rosaryLoopPath}
                 fill="none"
                 className="pointer-events-none stroke-blue-900/15"
                 strokeWidth="10"
                 strokeLinecap="round"
               />
               <path
-                d="M320 542 V706"
+                d="M320 535 V850"
                 fill="none"
                 className="pointer-events-none stroke-blue-900/20"
                 strokeWidth="7"
                 strokeLinecap="round"
               />
               <path
-                d="M320 512 C320 523 320 532 320 542"
+                d="M320 465 V500"
                 fill="none"
                 className="pointer-events-none stroke-blue-900/20"
                 strokeWidth="7"
@@ -141,10 +105,10 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                {decadeSegments.map((segment) => (
-                  <DecadeArc
-                    key={segment.id}
-                    segment={segment}
+                {decadeBeadGroups.map((group) => (
+                  <DecadeBeadGroup
+                    key={group.id}
+                    group={group}
                     selected={selectedPartId === "ten-small-beads"}
                   />
                 ))}
@@ -162,11 +126,18 @@ export function InteractiveRosaryMap() {
                     point={bead}
                     selected={selectedPartId === "decade-large-bead"}
                     size="large"
+                    beadKind="decade-large"
                   />
                 ))}
+                <Bead
+                  point={openingTransitionLargeBead}
+                  selected={selectedPartId === "decade-large-bead"}
+                  size="large"
+                  beadKind="opening-transition-large"
+                />
               </InteractiveArea>
 
-              <ConnectorLine x1={444} y1={142} x2={492} y2={98} />
+              <ConnectorLine x1={444} y1={128} x2={492} y2={98} />
               <InteractiveArea
                 id="mystery"
                 selectedPartId={selectedPartId}
@@ -182,7 +153,7 @@ export function InteractiveRosaryMap() {
                 />
               </InteractiveArea>
 
-              <ConnectorLine x1={526} y1={220} x2={585} y2={214} />
+              <ConnectorLine x1={520} y1={320} x2={584} y2={312} />
               <InteractiveArea
                 id="between-decades"
                 selectedPartId={selectedPartId}
@@ -191,14 +162,14 @@ export function InteractiveRosaryMap() {
               >
                 <CalloutChip
                   x={548}
-                  y={228}
+                  y={326}
                   width={86}
                   label="Between"
                   selected={selectedPartId === "between-decades"}
                 />
               </InteractiveArea>
 
-              <ConnectorLine x1={374} y1={530} x2={514} y2={556} />
+              <ConnectorLine x1={366} y1={540} x2={512} y2={580} />
               <InteractiveArea
                 id="closing-prayers"
                 selectedPartId={selectedPartId}
@@ -207,14 +178,14 @@ export function InteractiveRosaryMap() {
               >
                 <CalloutChip
                   x={506}
-                  y={566}
+                  y={590}
                   width={104}
                   label="Closing"
                   selected={selectedPartId === "closing-prayers"}
                 />
               </InteractiveArea>
 
-              <ConnectorLine x1={266} y1={530} x2={168} y2={556} />
+              <ConnectorLine x1={274} y1={540} x2={170} y2={580} />
               <InteractiveArea
                 id="saint-invocations"
                 selectedPartId={selectedPartId}
@@ -223,7 +194,7 @@ export function InteractiveRosaryMap() {
               >
                 <CalloutChip
                   x={42}
-                  y={566}
+                  y={590}
                   width={132}
                   label="Optional saints"
                   selected={selectedPartId === "saint-invocations"}
@@ -238,12 +209,12 @@ export function InteractiveRosaryMap() {
               >
                 <circle
                   cx="320"
-                  cy="532"
+                  cy={centerpiecePoint.cy}
                   r="46"
                   className="fill-transparent"
                 />
                 <path
-                  d="M320 498 C345 498 365 517 365 540 C365 566 343 581 320 594 C297 581 275 566 275 540 C275 517 295 498 320 498 Z"
+                  d="M320 501 C345 501 365 520 365 543 C365 569 343 584 320 597 C297 584 275 569 275 543 C275 520 295 501 320 501 Z"
                   className={`transition group-hover:stroke-gold-500 ${
                     selectedPartId === "centerpiece"
                       ? "fill-gold-500/20 stroke-gold-500"
@@ -252,7 +223,7 @@ export function InteractiveRosaryMap() {
                   strokeWidth="3"
                 />
                 <path
-                  d="M320 516 V573 M297 545 H343"
+                  d="M320 519 V576 M297 548 H343"
                   fill="none"
                   className={`transition ${
                     selectedPartId === "centerpiece"
@@ -270,13 +241,14 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect x="274" y="562" width="92" height="124" rx="46" className="fill-transparent" />
-                {openingBeads.map((bead) => (
+                <rect x="274" y="645" width="92" height="130" rx="46" className="fill-transparent" />
+                {openingHailMaryBeads.map((bead) => (
                   <Bead
                     key={`${bead.cx}-${bead.cy}`}
                     point={bead}
                     selected={selectedPartId === "opening-hail-marys"}
                     size="small"
+                    beadKind="opening-hail-mary"
                   />
                 ))}
               </InteractiveArea>
@@ -288,9 +260,10 @@ export function InteractiveRosaryMap() {
                 onKeyDown={selectFromKeyboard}
               >
                 <Bead
-                  point={{ cx: 320, cy: 704, r: 17 }}
+                  point={openingOurFatherBead}
                   selected={selectedPartId === "first-large-bead"}
                   size="large"
+                  beadKind="opening-our-father"
                 />
               </InteractiveArea>
 
@@ -300,9 +273,16 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect x="278" y="720" width="84" height="56" rx="12" className="fill-transparent" />
+                <rect
+                  x={crucifixHitBox.x}
+                  y={crucifixHitBox.y}
+                  width={crucifixHitBox.width}
+                  height={crucifixHitBox.height}
+                  rx={crucifixHitBox.rx}
+                  className="fill-transparent"
+                />
                 <path
-                  d="M320 724 V770 M295 746 H345"
+                  d="M320 834 V887 M294 858 H346"
                   fill="none"
                   className={`transition group-hover:stroke-gold-500 ${
                     selectedPartId === "crucifix"
@@ -313,7 +293,7 @@ export function InteractiveRosaryMap() {
                   strokeLinecap="round"
                 />
                 <path
-                  d="M320 724 V770 M295 746 H345"
+                  d="M320 834 V887 M294 858 H346"
                   fill="none"
                   className="stroke-white/70"
                   strokeWidth="3"
@@ -324,7 +304,8 @@ export function InteractiveRosaryMap() {
           </div>
           <p className="mt-3 text-sm leading-6 text-slate-600">
             Tap a bead group or callout, or use the list below. Each decade
-            segment represents ten Hail Mary beads without crowding the map.
+            shows ten Hail Mary beads, while the broad invisible hit zones keep
+            the map easy to use.
           </p>
         </div>
 
@@ -440,50 +421,48 @@ function InteractiveArea({
   );
 }
 
-function DecadeArc({
-  segment,
+function DecadeBeadGroup({
+  group,
   selected,
 }: {
-  segment: DecadeSegment;
+  group: DecadeBeadGroup;
   selected: boolean;
 }) {
   return (
     <>
       <path
-        d={segment.d}
+        d={group.path}
         fill="none"
         className="stroke-transparent"
-        strokeWidth="48"
+        strokeWidth="46"
         strokeLinecap="round"
       />
       <path
-        d={segment.d}
+        d={group.path}
         fill="none"
         className={selected ? "stroke-gold-500/50" : "stroke-transparent"}
-        strokeWidth={selected ? 22 : 0}
+        strokeWidth={selected ? 20 : 0}
         strokeLinecap="round"
-        strokeDasharray="1 17"
       />
       <path
-        d={segment.d}
+        d={group.path}
         fill="none"
         className={`transition group-hover:stroke-gold-500 ${
-          selected ? "stroke-blue-900" : "stroke-blue-900"
+          selected ? "stroke-blue-900/20" : "stroke-blue-900/10"
         }`}
-        strokeWidth={selected ? 8 : 7}
+        strokeWidth={selected ? 4 : 3}
         strokeLinecap="round"
-        strokeDasharray="1 17"
       />
-      {selected ? (
-        <path
-          d={segment.d}
-          fill="none"
-          className="stroke-gold-500"
-          strokeWidth="18"
-          strokeLinecap="round"
-          strokeDasharray="1 17"
+      {group.beads.map((bead, index) => (
+        <Bead
+          key={`${group.id}-${index}`}
+          point={bead}
+          selected={selected}
+          size="small"
+          hitArea={false}
+          beadKind="decade-hail-mary"
         />
-      ) : null}
+      ))}
     </>
   );
 }
@@ -564,23 +543,30 @@ function Bead({
   point,
   selected,
   size,
+  hitArea = true,
+  beadKind,
 }: {
-  point: DiagramPoint;
+  point: RosaryMapPoint;
   selected: boolean;
   size: "small" | "large";
+  hitArea?: boolean;
+  beadKind?: string;
 }) {
   return (
     <>
-      <circle
-        cx={point.cx}
-        cy={point.cy}
-        r={size === "large" ? 30 : 22}
-        className="fill-transparent"
-      />
+      {hitArea ? (
+        <circle
+          cx={point.cx}
+          cy={point.cy}
+          r={size === "large" ? 27 : 22}
+          className="fill-transparent"
+        />
+      ) : null}
       <circle
         cx={point.cx}
         cy={point.cy}
         r={point.r}
+        data-visible-bead={beadKind}
         className={`transition group-hover:stroke-gold-500 ${
           selected
             ? "fill-gold-500 stroke-blue-900"

@@ -43,6 +43,8 @@ export const rosaryMapParts = [
     whyItMatters:
       "They ask for growth in the theological virtues: faith, hope, and charity.",
     requiredOrOptional: "Common in the standard Rosary opening.",
+    beginnerTip:
+      "After these opening beads, the Rosary moves to another large bead before the centerpiece and the five decades.",
   },
   {
     id: "centerpiece",
@@ -75,7 +77,8 @@ export const rosaryMapParts = [
     title: "Large Bead of a Decade",
     shortLabel: "Decade large bead",
     usualPrayer: "Our Father",
-    whatItIs: "Each decade begins with a large bead.",
+    whatItIs:
+      "Each decade begins with a large bead for the Our Father, including the large bead reached after the three opening Hail Marys before the centerpiece.",
     whyItMatters:
       "The Our Father begins each decade by turning us toward the Father.",
     requiredOrOptional: "Part of each standard decade.",

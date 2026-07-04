@@ -14,6 +14,17 @@ import {
   getRosaryMapPartById,
   rosaryMapParts,
 } from "@/content/rosary-map";
+import {
+  centerpiecePoint,
+  crucifixHitBox,
+  decadeBeadGroups,
+  decadeBeadsPerGroup,
+  decadeLargeBeads,
+  getTotalDecadeBeadCount,
+  openingHailMaryBeads,
+  openingOurFatherBead,
+  openingTransitionLargeBead,
+} from "@/components/learn/rosaryMapGeometry";
 import { buildRosaryFlow } from "@/lib/rosary/buildRosaryFlow";
 import { normalizeGuideCardLayoutOptions } from "@/lib/rosary/cardUtils";
 import { appendCommonSaintInvocations, commonSaintInvocations } from "@/lib/rosary/commonSaintInvocations";
@@ -255,6 +266,23 @@ describe("beginner Rosary onboarding content", () => {
     expect(getPreviousRosaryMapPartId("crucifix")).toBe("saint-invocations");
     expect(getNextRosaryMapPartId("saint-invocations")).toBe("crucifix");
     expect(getPreviousRosaryMapPartId("not-a-part")).toBe("crucifix");
+  });
+
+  it("keeps the interactive Rosary map bead structure accurate", () => {
+    expect(decadeBeadGroups).toHaveLength(5);
+    expect(decadeBeadGroups.every((group) => group.beads.length === decadeBeadsPerGroup)).toBe(true);
+    expect(getTotalDecadeBeadCount()).toBe(50);
+    expect(decadeLargeBeads).toHaveLength(5);
+    expect(decadeLargeBeads.every((bead) => bead.mapPartId === "decade-large-bead")).toBe(true);
+    expect(openingOurFatherBead.mapPartId).toBe("first-large-bead");
+    expect(openingTransitionLargeBead.mapPartId).toBe("decade-large-bead");
+    expect(openingHailMaryBeads).toHaveLength(3);
+    expect(centerpiecePoint.mapPartId).toBe("centerpiece");
+    expect(crucifixHitBox.mapPartId).toBe("crucifix");
+    expect(decadeBeadGroups.every((group) => group.mapPartId === "ten-small-beads")).toBe(true);
+    expect(decadeLargeBeads[0].cy).toBeLessThan(centerpiecePoint.cy);
+    expect(openingTransitionLargeBead.cy).toBeGreaterThan(centerpiecePoint.cy);
+    expect(openingTransitionLargeBead.cy).toBeLessThan(openingHailMaryBeads[0].cy);
   });
 });
 

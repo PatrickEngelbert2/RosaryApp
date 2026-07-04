@@ -6,9 +6,25 @@ import {
   beginnerResourceLink,
   beginnerRosaryRoute,
   beginnerStartLinks,
-  rosaryStructureParts,
 } from "@/content/beginner-rosary";
 import { prayersById } from "@/content/prayers";
+import {
+  getNextRosaryMapPartId,
+  getPreviousRosaryMapPartId,
+  getRosaryMapPartById,
+  rosaryMapParts,
+} from "@/content/rosary-map";
+import {
+  centerpiecePoint,
+  crucifixHitBox,
+  decadeBeadGroups,
+  decadeBeadsPerGroup,
+  decadeLargeBeads,
+  getTotalDecadeBeadCount,
+  openingHailMaryBeads,
+  openingOurFatherBead,
+  openingTransitionLargeBead,
+} from "@/components/learn/rosaryMapGeometry";
 import { buildRosaryFlow } from "@/lib/rosary/buildRosaryFlow";
 import { normalizeGuideCardLayoutOptions } from "@/lib/rosary/cardUtils";
 import { appendCommonSaintInvocations, commonSaintInvocations } from "@/lib/rosary/commonSaintInvocations";
@@ -188,7 +204,7 @@ describe("beginner Rosary onboarding content", () => {
     expect(pageText).toContain("The repeated prayers help you slow down");
   });
 
-  it("includes beginner FAQ, Rosary structure, and Start here links without dead feature routes", () => {
+  it("includes beginner FAQ, Rosary map data, and Start here links without dead feature routes", () => {
     expect(beginnerFaqs.map((faq) => faq.question)).toEqual([
       "Do I have to be Catholic to pray the Rosary?",
       "Is praying the Rosary worshiping Mary?",
@@ -201,13 +217,17 @@ describe("beginner Rosary onboarding content", () => {
     expect(beginnerFaqs.find((faq) => faq.question.includes("worshiping Mary"))?.answer).toContain(
       "Catholics worship God alone",
     );
-    expect(rosaryStructureParts.map((part) => part.title)).toEqual([
-      "Crucifix",
-      "First large bead",
-      "Three small beads",
-      "Decades",
-      "Mysteries",
-      "Closing prayers",
+    expect(rosaryMapParts.map((part) => part.id)).toEqual([
+      "crucifix",
+      "first-large-bead",
+      "opening-hail-marys",
+      "centerpiece",
+      "mystery",
+      "decade-large-bead",
+      "ten-small-beads",
+      "between-decades",
+      "closing-prayers",
+      "saint-invocations",
     ]);
     expect(beginnerStartLinks.every((link) => isKnownRouteOrPageAnchor(link.href))).toBe(true);
     expect(beginnerStartLinks.map((link) => link.href)).toEqual([
@@ -216,6 +236,58 @@ describe("beginner Rosary onboarding content", () => {
       "#parts",
     ]);
     expect(beginnerResourceLink.href).toBe(beginnerRosaryRoute);
+  });
+
+  it("keeps interactive Rosary map parts complete, unique, and navigable", () => {
+    const ids = rosaryMapParts.map((part) => part.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(
+      rosaryMapParts.every(
+        (part) =>
+          part.id &&
+          part.title &&
+          part.shortLabel &&
+          part.whatItIs &&
+          part.usualPrayer &&
+          part.whyItMatters &&
+          part.requiredOrOptional,
+      ),
+    ).toBe(true);
+    expect(rosaryMapParts.some((part) => part.id === "saint-invocations")).toBe(true);
+    expect(getRosaryMapPartById("mystery").whatItIs).toContain("not a bead");
+    expect(getRosaryMapPartById("mystery").whyItMatters).toContain("meditation on Christ");
+    expect(getRosaryMapPartById("closing-prayers").whatItIs).toContain("closing custom");
+    expect(getRosaryMapPartById("saint-invocations").requiredOrOptional).toContain("Optional");
+    expect(getRosaryMapPartById("saint-invocations").beginnerTip).toContain(
+      "Catholics worship God alone",
+    );
+    expect(getNextRosaryMapPartId("crucifix")).toBe("first-large-bead");
+    expect(getPreviousRosaryMapPartId("crucifix")).toBe("saint-invocations");
+    expect(getNextRosaryMapPartId("saint-invocations")).toBe("crucifix");
+    expect(getPreviousRosaryMapPartId("not-a-part")).toBe("crucifix");
+  });
+
+  it("keeps the interactive Rosary map bead structure accurate", () => {
+    expect(decadeBeadGroups).toHaveLength(5);
+    expect(decadeBeadGroups.every((group) => group.beads.length === decadeBeadsPerGroup)).toBe(true);
+    expect(getTotalDecadeBeadCount()).toBe(50);
+    expect(decadeLargeBeads).toHaveLength(4);
+    expect(decadeLargeBeads.every((bead) => bead.mapPartId === "decade-large-bead")).toBe(true);
+    expect(openingOurFatherBead.mapPartId).toBe("first-large-bead");
+    expect(openingTransitionLargeBead.mapPartId).toBe("decade-large-bead");
+    expect(decadeLargeBeads.length + 1).toBe(5);
+    expect(openingHailMaryBeads).toHaveLength(3);
+    expect(centerpiecePoint.mapPartId).toBe("centerpiece");
+    expect(crucifixHitBox.mapPartId).toBe("crucifix");
+    expect(decadeBeadGroups.every((group) => group.mapPartId === "ten-small-beads")).toBe(true);
+    expect(decadeLargeBeads.map((bead) => `${bead.cx},${bead.cy}`)).not.toContain(
+      `${centerpiecePoint.cx},${centerpiecePoint.cy}`,
+    );
+    expect(decadeBeadGroups[0].start).toBe(centerpiecePoint);
+    expect(decadeBeadGroups[decadeBeadGroups.length - 1].end).toBe(centerpiecePoint);
+    expect(openingTransitionLargeBead.cy).toBeGreaterThan(centerpiecePoint.cy);
+    expect(openingTransitionLargeBead.cy).toBeLessThan(openingHailMaryBeads[0].cy);
   });
 });
 

@@ -66,7 +66,7 @@ export function InteractiveRosaryMap() {
         <div>
           <div className="rounded-xl border border-blue-900/10 bg-cream-50 p-3 sm:p-4">
             <svg
-              viewBox="0 0 640 900"
+              viewBox="0 0 640 850"
               className="h-auto w-full"
               aria-labelledby={`${titleId} ${descriptionId}`}
             >
@@ -85,14 +85,7 @@ export function InteractiveRosaryMap() {
                 strokeLinecap="round"
               />
               <path
-                d="M320 535 V850"
-                fill="none"
-                className="pointer-events-none stroke-blue-900/20"
-                strokeWidth="7"
-                strokeLinecap="round"
-              />
-              <path
-                d="M320 465 V500"
+                d="M320 465 V795"
                 fill="none"
                 className="pointer-events-none stroke-blue-900/20"
                 strokeWidth="7"
@@ -169,7 +162,7 @@ export function InteractiveRosaryMap() {
                 />
               </InteractiveArea>
 
-              <ConnectorLine x1={366} y1={540} x2={512} y2={580} />
+              <ConnectorLine x1={366} y1={470} x2={512} y2={520} />
               <InteractiveArea
                 id="closing-prayers"
                 selectedPartId={selectedPartId}
@@ -178,14 +171,14 @@ export function InteractiveRosaryMap() {
               >
                 <CalloutChip
                   x={506}
-                  y={590}
+                  y={530}
                   width={104}
                   label="Closing"
                   selected={selectedPartId === "closing-prayers"}
                 />
               </InteractiveArea>
 
-              <ConnectorLine x1={274} y1={540} x2={170} y2={580} />
+              <ConnectorLine x1={274} y1={470} x2={170} y2={520} />
               <InteractiveArea
                 id="saint-invocations"
                 selectedPartId={selectedPartId}
@@ -194,7 +187,7 @@ export function InteractiveRosaryMap() {
               >
                 <CalloutChip
                   x={42}
-                  y={590}
+                  y={530}
                   width={132}
                   label="Optional saints"
                   selected={selectedPartId === "saint-invocations"}
@@ -214,7 +207,7 @@ export function InteractiveRosaryMap() {
                   className="fill-transparent"
                 />
                 <path
-                  d="M320 501 C345 501 365 520 365 543 C365 569 343 584 320 597 C297 584 275 569 275 543 C275 520 295 501 320 501 Z"
+                  d="M320 431 C345 431 365 450 365 473 C365 499 343 514 320 527 C297 514 275 499 275 473 C275 450 295 431 320 431 Z"
                   className={`transition group-hover:stroke-gold-500 ${
                     selectedPartId === "centerpiece"
                       ? "fill-gold-500/20 stroke-gold-500"
@@ -223,7 +216,7 @@ export function InteractiveRosaryMap() {
                   strokeWidth="3"
                 />
                 <path
-                  d="M320 519 V576 M297 548 H343"
+                  d="M320 449 V506 M297 478 H343"
                   fill="none"
                   className={`transition ${
                     selectedPartId === "centerpiece"
@@ -241,7 +234,7 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect x="274" y="645" width="92" height="130" rx="46" className="fill-transparent" />
+                <rect x="274" y="585" width="92" height="130" rx="46" className="fill-transparent" />
                 {openingHailMaryBeads.map((bead) => (
                   <Bead
                     key={`${bead.cx}-${bead.cy}`}
@@ -282,7 +275,7 @@ export function InteractiveRosaryMap() {
                   className="fill-transparent"
                 />
                 <path
-                  d="M320 834 V887 M294 858 H346"
+                  d="M320 779 V832 M294 803 H346"
                   fill="none"
                   className={`transition group-hover:stroke-gold-500 ${
                     selectedPartId === "crucifix"
@@ -293,7 +286,7 @@ export function InteractiveRosaryMap() {
                   strokeLinecap="round"
                 />
                 <path
-                  d="M320 834 V887 M294 858 H346"
+                  d="M320 779 V832 M294 803 H346"
                   fill="none"
                   className="stroke-white/70"
                   strokeWidth="3"

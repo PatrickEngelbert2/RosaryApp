@@ -272,15 +272,20 @@ describe("beginner Rosary onboarding content", () => {
     expect(decadeBeadGroups).toHaveLength(5);
     expect(decadeBeadGroups.every((group) => group.beads.length === decadeBeadsPerGroup)).toBe(true);
     expect(getTotalDecadeBeadCount()).toBe(50);
-    expect(decadeLargeBeads).toHaveLength(5);
+    expect(decadeLargeBeads).toHaveLength(4);
     expect(decadeLargeBeads.every((bead) => bead.mapPartId === "decade-large-bead")).toBe(true);
     expect(openingOurFatherBead.mapPartId).toBe("first-large-bead");
     expect(openingTransitionLargeBead.mapPartId).toBe("decade-large-bead");
+    expect(decadeLargeBeads.length + 1).toBe(5);
     expect(openingHailMaryBeads).toHaveLength(3);
     expect(centerpiecePoint.mapPartId).toBe("centerpiece");
     expect(crucifixHitBox.mapPartId).toBe("crucifix");
     expect(decadeBeadGroups.every((group) => group.mapPartId === "ten-small-beads")).toBe(true);
-    expect(decadeLargeBeads[0].cy).toBeLessThan(centerpiecePoint.cy);
+    expect(decadeLargeBeads.map((bead) => `${bead.cx},${bead.cy}`)).not.toContain(
+      `${centerpiecePoint.cx},${centerpiecePoint.cy}`,
+    );
+    expect(decadeBeadGroups[0].start).toBe(centerpiecePoint);
+    expect(decadeBeadGroups[decadeBeadGroups.length - 1].end).toBe(centerpiecePoint);
     expect(openingTransitionLargeBead.cy).toBeGreaterThan(centerpiecePoint.cy);
     expect(openingTransitionLargeBead.cy).toBeLessThan(openingHailMaryBeads[0].cy);
   });

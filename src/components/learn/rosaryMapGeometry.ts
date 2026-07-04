@@ -29,8 +29,16 @@ export type DecadeBeadGroup = QuadraticSegment & {
 
 export const decadeBeadsPerGroup = 10;
 
+export const centerpiecePoint = {
+  cx: 320,
+  cy: 465,
+  r: 46,
+  mapPartId: "centerpiece",
+} as const satisfies RosaryMapPoint & {
+  mapPartId: Extract<RosaryMapPartId, "centerpiece">;
+};
+
 export const decadeLargeBeads = [
-  { cx: 320, cy: 465, r: 16, mapPartId: "decade-large-bead" },
   { cx: 120, cy: 320, r: 16, mapPartId: "decade-large-bead" },
   { cx: 185, cy: 105, r: 16, mapPartId: "decade-large-bead" },
   { cx: 455, cy: 105, r: 16, mapPartId: "decade-large-bead" },
@@ -44,39 +52,39 @@ export const decadeLargeBeads = [
 const decadeSegments = [
   {
     id: "first-decade",
-    start: decadeLargeBeads[0],
+    start: centerpiecePoint,
     control: { cx: 190, cy: 470, r: 0 },
-    end: decadeLargeBeads[1],
+    end: decadeLargeBeads[0],
   },
   {
     id: "second-decade",
-    start: decadeLargeBeads[1],
+    start: decadeLargeBeads[0],
     control: { cx: 102, cy: 205, r: 0 },
-    end: decadeLargeBeads[2],
+    end: decadeLargeBeads[1],
   },
   {
     id: "third-decade",
-    start: decadeLargeBeads[2],
+    start: decadeLargeBeads[1],
     control: { cx: 320, cy: 32, r: 0 },
-    end: decadeLargeBeads[3],
+    end: decadeLargeBeads[2],
   },
   {
     id: "fourth-decade",
-    start: decadeLargeBeads[3],
+    start: decadeLargeBeads[2],
     control: { cx: 538, cy: 205, r: 0 },
-    end: decadeLargeBeads[4],
+    end: decadeLargeBeads[3],
   },
   {
     id: "fifth-decade",
-    start: decadeLargeBeads[4],
+    start: decadeLargeBeads[3],
     control: { cx: 450, cy: 470, r: 0 },
-    end: decadeLargeBeads[0],
+    end: centerpiecePoint,
   },
 ] as const satisfies ReadonlyArray<QuadraticSegment>;
 
 export const openingOurFatherBead = {
   cx: 320,
-  cy: 800,
+  cy: 745,
   r: 17,
   mapPartId: "first-large-bead",
 } as const satisfies RosaryMapPoint & {
@@ -85,7 +93,7 @@ export const openingOurFatherBead = {
 
 export const openingTransitionLargeBead = {
   cx: 320,
-  cy: 620,
+  cy: 555,
   r: 16,
   mapPartId: "decade-large-bead",
 } as const satisfies RosaryMapPoint & {
@@ -93,23 +101,14 @@ export const openingTransitionLargeBead = {
 };
 
 export const openingHailMaryBeads = [
-  { cx: 320, cy: 670, r: 10 },
-  { cx: 320, cy: 710, r: 10 },
-  { cx: 320, cy: 750, r: 10 },
+  { cx: 320, cy: 610, r: 10 },
+  { cx: 320, cy: 650, r: 10 },
+  { cx: 320, cy: 690, r: 10 },
 ] as const satisfies ReadonlyArray<RosaryMapPoint>;
-
-export const centerpiecePoint = {
-  cx: 320,
-  cy: 535,
-  r: 46,
-  mapPartId: "centerpiece",
-} as const satisfies RosaryMapPoint & {
-  mapPartId: Extract<RosaryMapPartId, "centerpiece">;
-};
 
 export const crucifixHitBox = {
   x: 278,
-  y: 830,
+  y: 775,
   width: 84,
   height: 64,
   rx: 12,
@@ -119,7 +118,7 @@ export const crucifixHitBox = {
 };
 
 export const rosaryLoopPath = [
-  `M${decadeLargeBeads[0].cx} ${decadeLargeBeads[0].cy}`,
+  `M${centerpiecePoint.cx} ${centerpiecePoint.cy}`,
   ...decadeSegments.map(
     (segment) =>
       `Q${segment.control.cx} ${segment.control.cy} ${segment.end.cx} ${segment.end.cy}`,

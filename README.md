@@ -10,7 +10,7 @@ Current Vercel deployment: [walktherosary.vercel.app](https://walktherosary.verc
 
 - Pray the Rosary from the website.
 - Learn what the Rosary is through a beginner-friendly "New to the Rosary?" path.
-- Explore an interactive Rosary map that explains the crucifix, beads, mysteries, closing prayers, and optional saint invocations.
+- Explore a simplified interactive Rosary map that explains the crucifix, beads, mysteries, closing prayers, and optional saint invocations.
 - Create a saved guide quickly with the Quick Builder wizard.
 - Build custom rosary guides.
 - Choose today's mysteries or manually select a mystery set.

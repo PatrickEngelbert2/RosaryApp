@@ -8,6 +8,9 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Redesigned the interactive Rosary map to use a simpler, more recognizable rosary shape with a crucifix, opening strand, centerpiece, five-decade loop, large beads, and grouped decade segments.
+- Reduced visual bead clutter by representing each decade as a clean segment instead of cramming every Hail Mary bead into the diagram.
+- Improved clickable and tappable map zones, selected/hover/focus states, and beginner copy while keeping the map educational rather than a full prayer mode.
 - Added an interactive Rosary map to the beginner page so users can click or tap parts of the Rosary and learn what each part means.
 - Added structured Rosary map explanations for the crucifix, opening beads, centerpiece, mysteries, decade beads, between-decade prayers, closing prayers, and optional saint invocations.
 - Added map/list selection and Previous/Next navigation for the beginner Rosary map while keeping the homepage Learn the parts CTA pointed to `/learn/rosary#parts`.

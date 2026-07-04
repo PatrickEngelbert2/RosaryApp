@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import {
   getNextRosaryMapPartId,
   getPreviousRosaryMapPartId,
@@ -16,71 +17,46 @@ type DiagramPoint = {
   r: number;
 };
 
-const smallBeads: DiagramPoint[] = [
-  { cx: 284, cy: 95, r: 11 },
-  { cx: 246, cy: 109, r: 11 },
-  { cx: 211, cy: 132, r: 11 },
-  { cx: 181, cy: 162, r: 11 },
-  { cx: 158, cy: 198, r: 11 },
-  { cx: 145, cy: 238, r: 11 },
-  { cx: 144, cy: 279, r: 11 },
-  { cx: 154, cy: 319, r: 11 },
-  { cx: 176, cy: 355, r: 11 },
-  { cx: 205, cy: 386, r: 11 },
-  { cx: 244, cy: 414, r: 11 },
-  { cx: 288, cy: 430, r: 11 },
-  { cx: 336, cy: 435, r: 11 },
-  { cx: 384, cy: 430, r: 11 },
-  { cx: 428, cy: 414, r: 11 },
-  { cx: 467, cy: 386, r: 11 },
-  { cx: 496, cy: 355, r: 11 },
-  { cx: 518, cy: 319, r: 11 },
-  { cx: 528, cy: 279, r: 11 },
-  { cx: 527, cy: 238, r: 11 },
-  { cx: 514, cy: 198, r: 11 },
-  { cx: 491, cy: 162, r: 11 },
-  { cx: 461, cy: 132, r: 11 },
-  { cx: 426, cy: 109, r: 11 },
-  { cx: 388, cy: 95, r: 11 },
-  { cx: 321, cy: 90, r: 11 },
-  { cx: 351, cy: 90, r: 11 },
-  { cx: 411, cy: 101, r: 11 },
-  { cx: 446, cy: 119, r: 11 },
-  { cx: 478, cy: 145, r: 11 },
-  { cx: 503, cy: 178, r: 11 },
-  { cx: 521, cy: 216, r: 11 },
-  { cx: 530, cy: 258, r: 11 },
-  { cx: 526, cy: 300, r: 11 },
-  { cx: 512, cy: 339, r: 11 },
-  { cx: 482, cy: 374, r: 11 },
-  { cx: 443, cy: 402, r: 11 },
-  { cx: 398, cy: 421, r: 11 },
-  { cx: 350, cy: 429, r: 11 },
-  { cx: 302, cy: 425, r: 11 },
-  { cx: 256, cy: 410, r: 11 },
-  { cx: 216, cy: 383, r: 11 },
-  { cx: 186, cy: 348, r: 11 },
-  { cx: 164, cy: 308, r: 11 },
-  { cx: 154, cy: 264, r: 11 },
-  { cx: 158, cy: 220, r: 11 },
-  { cx: 174, cy: 180, r: 11 },
-  { cx: 201, cy: 146, r: 11 },
-  { cx: 235, cy: 119, r: 11 },
-  { cx: 273, cy: 101, r: 11 },
+type DecadeSegment = {
+  id: string;
+  d: string;
+};
+
+const decadeSegments: DecadeSegment[] = [
+  {
+    id: "upper-left",
+    d: "M306 84 C238 88 178 127 143 188",
+  },
+  {
+    id: "left-lower",
+    d: "M122 247 C111 328 142 408 207 456",
+  },
+  {
+    id: "lower",
+    d: "M251 482 C297 505 343 505 389 482",
+  },
+  {
+    id: "right-lower",
+    d: "M433 456 C498 408 529 328 518 247",
+  },
+  {
+    id: "upper-right",
+    d: "M497 188 C462 127 402 88 334 84",
+  },
 ];
 
 const decadeLargeBeads: DiagramPoint[] = [
-  { cx: 336, cy: 86, r: 15 },
-  { cx: 533, cy: 258, r: 15 },
-  { cx: 443, cy: 406, r: 15 },
-  { cx: 229, cy: 406, r: 15 },
-  { cx: 139, cy: 258, r: 15 },
+  { cx: 320, cy: 84, r: 16 },
+  { cx: 526, cy: 220, r: 16 },
+  { cx: 415, cy: 470, r: 16 },
+  { cx: 225, cy: 470, r: 16 },
+  { cx: 114, cy: 220, r: 16 },
 ];
 
 const openingBeads: DiagramPoint[] = [
-  { cx: 336, cy: 330, r: 9 },
-  { cx: 336, cy: 362, r: 9 },
-  { cx: 336, cy: 394, r: 9 },
+  { cx: 320, cy: 586, r: 10 },
+  { cx: 320, cy: 625, r: 10 },
+  { cx: 320, cy: 664, r: 10 },
 ];
 
 const mapPartLabels: Record<RosaryMapPartId, string> = {
@@ -90,7 +66,7 @@ const mapPartLabels: Record<RosaryMapPartId, string> = {
   centerpiece: "Select the centerpiece",
   mystery: "Select the mystery announcement",
   "decade-large-bead": "Select the large beads of the decades",
-  "ten-small-beads": "Select the ten Hail Mary beads of the decades",
+  "ten-small-beads": "Select the decade bead segments",
   "between-decades": "Select the prayers between decades",
   "closing-prayers": "Select the closing prayers",
   "saint-invocations": "Select saint invocations",
@@ -111,7 +87,7 @@ export function InteractiveRosaryMap() {
   }
 
   function selectFromKeyboard(
-    event: React.KeyboardEvent<SVGGElement>,
+    event: KeyboardEvent<SVGGElement>,
     id: RosaryMapPartId,
   ) {
     if (event.key === "Enter" || event.key === " ") {
@@ -126,38 +102,36 @@ export function InteractiveRosaryMap() {
         <div>
           <div className="rounded-xl border border-blue-900/10 bg-cream-50 p-3 sm:p-4">
             <svg
-              viewBox="0 0 672 520"
+              viewBox="0 0 640 780"
               className="h-auto w-full"
               aria-labelledby={`${titleId} ${descriptionId}`}
             >
               <title id={titleId}>Interactive Rosary map</title>
               <desc id={descriptionId}>
-                A simplified Rosary diagram with selectable groups for the
-                crucifix, opening beads, centerpiece, decades, mysteries,
-                closing prayers, and saint invocations.
+                A simplified Rosary diagram with a crucifix, opening strand,
+                centerpiece, five-decade loop, large beads, decade segments,
+                and related prayer custom callouts.
               </desc>
+
               <path
-                d="M336 92 C206 92 136 175 136 262 C136 367 232 438 336 438 C440 438 536 367 536 262 C536 175 466 92 336 92"
+                d="M320 84 C190 88 104 196 114 320 C124 448 229 512 320 512 C411 512 516 448 526 320 C536 196 450 88 320 84"
                 fill="none"
-                stroke="#102a56"
-                strokeOpacity="0.16"
-                strokeWidth="8"
+                className="pointer-events-none stroke-blue-900/15"
+                strokeWidth="10"
                 strokeLinecap="round"
               />
               <path
-                d="M336 276 C336 294 336 308 336 318"
+                d="M320 542 V706"
                 fill="none"
-                stroke="#102a56"
-                strokeOpacity="0.22"
-                strokeWidth="5"
+                className="pointer-events-none stroke-blue-900/20"
+                strokeWidth="7"
                 strokeLinecap="round"
               />
               <path
-                d="M336 408 C336 426 336 444 336 462"
+                d="M320 512 C320 523 320 532 320 542"
                 fill="none"
-                stroke="#102a56"
-                strokeOpacity="0.22"
-                strokeWidth="5"
+                className="pointer-events-none stroke-blue-900/20"
+                strokeWidth="7"
                 strokeLinecap="round"
               />
 
@@ -167,13 +141,11 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect x="122" y="75" width="428" height="380" rx="150" className="fill-transparent" />
-                {smallBeads.map((bead) => (
-                  <Bead
-                    key={`${bead.cx}-${bead.cy}`}
-                    point={bead}
+                {decadeSegments.map((segment) => (
+                  <DecadeArc
+                    key={segment.id}
+                    segment={segment}
                     selected={selectedPartId === "ten-small-beads"}
-                    size="small"
                   />
                 ))}
               </InteractiveArea>
@@ -194,114 +166,68 @@ export function InteractiveRosaryMap() {
                 ))}
               </InteractiveArea>
 
-              <InteractiveArea
-                id="between-decades"
-                selectedPartId={selectedPartId}
-                onSelect={selectPart}
-                onKeyDown={selectFromKeyboard}
-              >
-                <rect x="116" y="76" width="440" height="382" rx="155" className="fill-transparent" />
-                {decadeLargeBeads.map((bead) => (
-                  <circle
-                    key={`between-${bead.cx}-${bead.cy}`}
-                    cx={bead.cx}
-                    cy={bead.cy}
-                    r="24"
-                    className={`fill-none stroke-gold-500 transition ${
-                      selectedPartId === "between-decades"
-                        ? "stroke-[4px] opacity-90"
-                        : "stroke-[2px] opacity-25"
-                    }`}
-                    strokeDasharray="4 9"
-                  />
-                ))}
-              </InteractiveArea>
-
+              <ConnectorLine x1={444} y1={142} x2={492} y2={98} />
               <InteractiveArea
                 id="mystery"
                 selectedPartId={selectedPartId}
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect
-                  x="258"
-                  y="145"
-                  width="156"
-                  height="58"
-                  rx="29"
-                  className={`transition ${
-                    selectedPartId === "mystery"
-                      ? "fill-gold-500/20 stroke-gold-500"
-                      : "fill-white/80 stroke-blue-900/15"
-                  }`}
-                  strokeWidth="2"
+                <CalloutChip
+                  x={478}
+                  y={58}
+                  width={124}
+                  label="Mystery"
+                  selected={selectedPartId === "mystery"}
                 />
-                <text
-                  x="336"
-                  y="181"
-                  textAnchor="middle"
-                  className="pointer-events-none fill-blue-900 text-[18px] font-bold"
-                >
-                  Mystery
-                </text>
               </InteractiveArea>
 
+              <ConnectorLine x1={526} y1={220} x2={585} y2={214} />
+              <InteractiveArea
+                id="between-decades"
+                selectedPartId={selectedPartId}
+                onSelect={selectPart}
+                onKeyDown={selectFromKeyboard}
+              >
+                <CalloutChip
+                  x={548}
+                  y={228}
+                  width={86}
+                  label="Between"
+                  selected={selectedPartId === "between-decades"}
+                />
+              </InteractiveArea>
+
+              <ConnectorLine x1={374} y1={530} x2={514} y2={556} />
               <InteractiveArea
                 id="closing-prayers"
                 selectedPartId={selectedPartId}
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect
-                  x="418"
-                  y="238"
-                  width="152"
-                  height="58"
-                  rx="29"
-                  className={`transition ${
-                    selectedPartId === "closing-prayers"
-                      ? "fill-blue-900/10 stroke-blue-900"
-                      : "fill-white/70 stroke-blue-900/15"
-                  }`}
-                  strokeWidth="2"
+                <CalloutChip
+                  x={506}
+                  y={566}
+                  width={104}
+                  label="Closing"
+                  selected={selectedPartId === "closing-prayers"}
                 />
-                <text
-                  x="494"
-                  y="272"
-                  textAnchor="middle"
-                  className="pointer-events-none fill-blue-900 text-[16px] font-bold"
-                >
-                  Closing
-                </text>
               </InteractiveArea>
 
+              <ConnectorLine x1={266} y1={530} x2={168} y2={556} />
               <InteractiveArea
                 id="saint-invocations"
                 selectedPartId={selectedPartId}
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect
-                  x="102"
-                  y="238"
-                  width="152"
-                  height="58"
-                  rx="29"
-                  className={`transition ${
-                    selectedPartId === "saint-invocations"
-                      ? "fill-blue-900/10 stroke-blue-900"
-                      : "fill-white/70 stroke-blue-900/15"
-                  }`}
-                  strokeWidth="2"
+                <CalloutChip
+                  x={42}
+                  y={566}
+                  width={132}
+                  label="Optional saints"
+                  selected={selectedPartId === "saint-invocations"}
                 />
-                <text
-                  x="178"
-                  y="272"
-                  textAnchor="middle"
-                  className="pointer-events-none fill-blue-900 text-[16px] font-bold"
-                >
-                  Saints
-                </text>
               </InteractiveArea>
 
               <InteractiveArea
@@ -311,23 +237,30 @@ export function InteractiveRosaryMap() {
                 onKeyDown={selectFromKeyboard}
               >
                 <circle
-                  cx="336"
-                  cy="262"
-                  r="34"
-                  className={`transition ${
+                  cx="320"
+                  cy="532"
+                  r="46"
+                  className="fill-transparent"
+                />
+                <path
+                  d="M320 498 C345 498 365 517 365 540 C365 566 343 581 320 594 C297 581 275 566 275 540 C275 517 295 498 320 498 Z"
+                  className={`transition group-hover:stroke-gold-500 ${
                     selectedPartId === "centerpiece"
-                      ? "fill-gold-500 stroke-blue-900"
-                      : "fill-cream-100 stroke-blue-900"
+                      ? "fill-gold-500/20 stroke-gold-500"
+                      : "fill-white stroke-blue-900"
                   }`}
                   strokeWidth="3"
                 />
                 <path
-                  d="M336 241 L342 256 L358 256 L345 266 L350 282 L336 272 L322 282 L327 266 L314 256 L330 256 Z"
+                  d="M320 516 V573 M297 545 H343"
+                  fill="none"
                   className={`transition ${
                     selectedPartId === "centerpiece"
-                      ? "fill-blue-900"
-                      : "fill-gold-500"
+                      ? "stroke-blue-900"
+                      : "stroke-gold-500"
                   }`}
+                  strokeWidth="5"
+                  strokeLinecap="round"
                 />
               </InteractiveArea>
 
@@ -337,7 +270,7 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect x="296" y="312" width="80" height="100" rx="40" className="fill-transparent" />
+                <rect x="274" y="562" width="92" height="124" rx="46" className="fill-transparent" />
                 {openingBeads.map((bead) => (
                   <Bead
                     key={`${bead.cx}-${bead.cy}`}
@@ -355,7 +288,7 @@ export function InteractiveRosaryMap() {
                 onKeyDown={selectFromKeyboard}
               >
                 <Bead
-                  point={{ cx: 336, cy: 458, r: 16 }}
+                  point={{ cx: 320, cy: 704, r: 17 }}
                   selected={selectedPartId === "first-large-bead"}
                   size="large"
                 />
@@ -367,22 +300,22 @@ export function InteractiveRosaryMap() {
                 onSelect={selectPart}
                 onKeyDown={selectFromKeyboard}
               >
-                <rect x="304" y="468" width="64" height="45" rx="8" className="fill-transparent" />
+                <rect x="278" y="720" width="84" height="56" rx="12" className="fill-transparent" />
                 <path
-                  d="M336 470 V510 M316 488 H356"
+                  d="M320 724 V770 M295 746 H345"
                   fill="none"
-                  className={`transition ${
+                  className={`transition group-hover:stroke-gold-500 ${
                     selectedPartId === "crucifix"
                       ? "stroke-gold-500"
                       : "stroke-blue-900"
                   }`}
-                  strokeWidth="10"
+                  strokeWidth="11"
                   strokeLinecap="round"
                 />
                 <path
-                  d="M336 470 V510 M316 488 H356"
+                  d="M320 724 V770 M295 746 H345"
                   fill="none"
-                  className="stroke-white/60"
+                  className="stroke-white/70"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
@@ -390,8 +323,8 @@ export function InteractiveRosaryMap() {
             </svg>
           </div>
           <p className="mt-3 text-sm leading-6 text-slate-600">
-            Tap the diagram or use the list below. The groups are intentionally
-            generous so you do not have to hit a tiny bead.
+            Tap a bead group or callout, or use the list below. Each decade
+            segment represents ten Hail Mary beads without crowding the map.
           </p>
         </div>
 
@@ -477,9 +410,9 @@ export function InteractiveRosaryMap() {
 type InteractiveAreaProps = {
   id: RosaryMapPartId;
   selectedPartId: RosaryMapPartId;
-  children: React.ReactNode;
+  children: ReactNode;
   onSelect: (id: RosaryMapPartId) => void;
-  onKeyDown: (event: React.KeyboardEvent<SVGGElement>, id: RosaryMapPartId) => void;
+  onKeyDown: (event: KeyboardEvent<SVGGElement>, id: RosaryMapPartId) => void;
 };
 
 function InteractiveArea({
@@ -495,14 +428,135 @@ function InteractiveArea({
     <g
       role="button"
       tabIndex={0}
+      data-map-control={id}
       aria-label={mapPartLabels[id]}
       aria-pressed={isSelected}
-      className="cursor-pointer outline-none focus-visible:[filter:drop-shadow(0_0_0.45rem_rgb(185_137_40_/_0.85))]"
+      className="group cursor-pointer outline-none focus-visible:[filter:drop-shadow(0_0_0.45rem_rgb(185_137_40_/_0.9))]"
       onClick={() => onSelect(id)}
       onKeyDown={(event) => onKeyDown(event, id)}
     >
       {children}
     </g>
+  );
+}
+
+function DecadeArc({
+  segment,
+  selected,
+}: {
+  segment: DecadeSegment;
+  selected: boolean;
+}) {
+  return (
+    <>
+      <path
+        d={segment.d}
+        fill="none"
+        className="stroke-transparent"
+        strokeWidth="48"
+        strokeLinecap="round"
+      />
+      <path
+        d={segment.d}
+        fill="none"
+        className={selected ? "stroke-gold-500/50" : "stroke-transparent"}
+        strokeWidth={selected ? 22 : 0}
+        strokeLinecap="round"
+        strokeDasharray="1 17"
+      />
+      <path
+        d={segment.d}
+        fill="none"
+        className={`transition group-hover:stroke-gold-500 ${
+          selected ? "stroke-blue-900" : "stroke-blue-900"
+        }`}
+        strokeWidth={selected ? 8 : 7}
+        strokeLinecap="round"
+        strokeDasharray="1 17"
+      />
+      {selected ? (
+        <path
+          d={segment.d}
+          fill="none"
+          className="stroke-gold-500"
+          strokeWidth="18"
+          strokeLinecap="round"
+          strokeDasharray="1 17"
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ConnectorLine({
+  x1,
+  y1,
+  x2,
+  y2,
+}: {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}) {
+  return (
+    <path
+      d={`M${x1} ${y1} C${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`}
+      fill="none"
+      className="pointer-events-none stroke-blue-900/20"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
+  );
+}
+
+function CalloutChip({
+  x,
+  y,
+  width,
+  label,
+  selected,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  label: string;
+  selected: boolean;
+}) {
+  return (
+    <>
+      <rect
+        x={x - 8}
+        y={y - 8}
+        width={width + 16}
+        height="60"
+        rx="26"
+        className="fill-transparent"
+      />
+      <rect
+        x={x}
+        y={y}
+        width={width}
+        height="44"
+        rx="22"
+        className={`transition group-hover:stroke-gold-500 ${
+          selected
+            ? "fill-blue-900 stroke-gold-500"
+            : "fill-white stroke-blue-900/20"
+        }`}
+        strokeWidth={selected ? 3 : 2}
+      />
+      <text
+        x={x + width / 2}
+        y={y + 28}
+        textAnchor="middle"
+        className={`pointer-events-none text-[15px] font-bold ${
+          selected ? "fill-white" : "fill-blue-900"
+        }`}
+      >
+        {label}
+      </text>
+    </>
   );
 }
 
@@ -516,19 +570,36 @@ function Bead({
   size: "small" | "large";
 }) {
   return (
-    <circle
-      cx={point.cx}
-      cy={point.cy}
-      r={point.r}
-      className={`transition ${
-        selected
-          ? "fill-gold-500 stroke-blue-900"
-          : size === "large"
-            ? "fill-blue-900 stroke-blue-900"
-            : "fill-white stroke-blue-900"
-      }`}
-      strokeWidth={selected ? 4 : 2}
-    />
+    <>
+      <circle
+        cx={point.cx}
+        cy={point.cy}
+        r={size === "large" ? 30 : 22}
+        className="fill-transparent"
+      />
+      <circle
+        cx={point.cx}
+        cy={point.cy}
+        r={point.r}
+        className={`transition group-hover:stroke-gold-500 ${
+          selected
+            ? "fill-gold-500 stroke-blue-900"
+            : size === "large"
+              ? "fill-blue-900 stroke-blue-900"
+              : "fill-white stroke-blue-900"
+        }`}
+        strokeWidth={selected ? 4 : 2}
+      />
+      {selected ? (
+        <circle
+          cx={point.cx}
+          cy={point.cy}
+          r={point.r + 8}
+          className="fill-none stroke-gold-500/55"
+          strokeWidth="3"
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -548,7 +619,7 @@ function MapLink({
   children,
 }: {
   href: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <Link

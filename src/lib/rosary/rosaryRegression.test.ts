@@ -244,7 +244,10 @@ describe("beginner Rosary onboarding content", () => {
       ),
     ).toBe(true);
     expect(rosaryMapParts.some((part) => part.id === "saint-invocations")).toBe(true);
+    expect(getRosaryMapPartById("mystery").whatItIs).toContain("not a bead");
     expect(getRosaryMapPartById("mystery").whyItMatters).toContain("meditation on Christ");
+    expect(getRosaryMapPartById("closing-prayers").whatItIs).toContain("closing custom");
+    expect(getRosaryMapPartById("saint-invocations").requiredOrOptional).toContain("Optional");
     expect(getRosaryMapPartById("saint-invocations").beginnerTip).toContain(
       "Catholics worship God alone",
     );

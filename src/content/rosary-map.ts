@@ -50,11 +50,12 @@ export const rosaryMapParts = [
     shortLabel: "Centerpiece",
     usualPrayer:
       "Glory Be, then the first mystery is introduced nearby depending on custom",
-    whatItIs: "The centerpiece is where the opening leads into the decades.",
+    whatItIs:
+      "The centerpiece or medal is the physical point where the opening strand meets the main loop.",
     whyItMatters:
       "It helps mark the transition from the opening prayers into meditation on the mysteries.",
     requiredOrOptional:
-      "Rosaries often have a centerpiece, but the physical shape can vary.",
+      "Most physical rosaries have a centerpiece, but the shape and artwork can vary.",
   },
   {
     id: "mystery",
@@ -62,7 +63,7 @@ export const rosaryMapParts = [
     shortLabel: "Mystery",
     usualPrayer: "Announce the mystery and meditate on it during the decade.",
     whatItIs:
-      "Each decade focuses on a mystery from the life of Jesus and Mary.",
+      "The mystery is not a bead. It is the moment from the life of Jesus and Mary that you meditate on during a decade.",
     whyItMatters:
       "The Rosary is not only repeating prayers. It is meditation on Christ.",
     requiredOrOptional: "Meditating on the mysteries is central to the Rosary.",
@@ -97,7 +98,7 @@ export const rosaryMapParts = [
     shortLabel: "Between decades",
     usualPrayer: "Glory Be, often followed by the Fatima Prayer",
     whatItIs:
-      "After the ten Hail Marys, Catholics usually pray the Glory Be. Many also add the Fatima Prayer.",
+      "After the ten Hail Marys of a decade, Catholics usually pray the Glory Be. Many groups also add the Fatima Prayer here.",
     whyItMatters:
       "The Glory Be praises the Trinity. The Fatima Prayer is a common optional prayer asking Jesus for mercy.",
     requiredOrOptional: "Glory Be is standard. Fatima Prayer is common but optional.",
@@ -108,7 +109,7 @@ export const rosaryMapParts = [
     shortLabel: "Closing prayers",
     usualPrayer: "Hail Holy Queen and other customary closing prayers",
     whatItIs:
-      "After the five decades, many Catholics end with the Hail Holy Queen and other closing prayers.",
+      "After the five decades, many Catholics end with the Hail Holy Queen and other closing prayers. This is a closing custom, not another decade.",
     whyItMatters:
       "The closing prayers gather the devotion of the Rosary and ask for Mary's intercession.",
     requiredOrOptional:
@@ -120,10 +121,10 @@ export const rosaryMapParts = [
     shortLabel: "Saint invocations",
     usualPrayer: "Saint Joseph, pray for us.",
     whatItIs:
-      "Some groups add short petitions asking saints to pray for us.",
+      "Some groups add short petitions asking saints to pray for us, usually near the end of the Rosary.",
     whyItMatters:
       "Catholics believe the saints are alive in Christ and can pray with us and for us.",
-    requiredOrOptional: "Optional. Some groups include them, and some do not.",
+    requiredOrOptional: "Optional. Some groups include saint invocations, and some do not.",
     beginnerTip:
       "This is intercession, not worship. Catholics worship God alone.",
   },

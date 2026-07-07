@@ -9,6 +9,7 @@ import { NewToRosarySection } from "@/components/home/NewToRosarySection";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getTodaysMysteries } from "@/lib/rosary/getTodaysMysteries";
+import { todaysRosaryStepHref } from "@/lib/rosary/todaysRosaryRoutes";
 
 export const revalidate = 3600;
 
@@ -22,9 +23,9 @@ export const metadata: Metadata = {
 
 const primaryLinks = [
   {
-    href: "/pray/custom",
+    href: todaysRosaryStepHref,
     title: "Pray Now",
-    description: "Follow the default Rosary or a saved guide with large, readable prayer text.",
+    description: "Start today's Rosary immediately with large, readable prayer text.",
     icon: "pray",
   },
   {
@@ -98,7 +99,7 @@ export default function HomePage() {
             New here? Start with the Quick Builder. Already have a guide saved? Open Pray or Guide Cards.
           </p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-            <Link className="interactive-link font-semibold text-blue-900 underline" href="/pray/custom">
+            <Link className="interactive-link font-semibold text-blue-900 underline" href={todaysRosaryStepHref}>
               Pray now
             </Link>
             <Link className="interactive-link font-semibold text-blue-900 underline" href="/builder#custom-builder">
@@ -146,7 +147,7 @@ export default function HomePage() {
             ))}
           </ol>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
-            <Button href="/pray/custom">Start Praying</Button>
+            <Button href={todaysRosaryStepHref}>Start Praying</Button>
             <Button href="/builder" variant="secondary">
               Build a Guide
             </Button>
@@ -160,7 +161,7 @@ export default function HomePage() {
         </h2>
         <div className="mt-5 grid gap-4 md:grid-cols-4">
           {[
-            ["1", "Pray now", "Use the default Rosary immediately, or follow a saved guide once you have one."],
+            ["1", "Pray now", "Start with today's mysteries immediately, or follow a saved guide once you have one."],
             ["2", "Build with help", "Answer a few simple questions and let Quick Builder make the guide."],
             ["3", "Print cards", "Choose a saved guide, card count, and card size, then print or save as PDF."],
             ["4", "Fine-tune later", "Use the Custom Builder for exact prayers, languages, notes, and structure."],

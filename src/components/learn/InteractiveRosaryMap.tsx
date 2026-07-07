@@ -22,6 +22,7 @@ import {
   type DecadeBeadGroup,
   type RosaryMapPoint,
 } from "@/components/learn/rosaryMapGeometry";
+import { todaysRosaryStepHref } from "@/lib/rosary/todaysRosaryRoutes";
 
 const mapPartLabels: Record<RosaryMapPartId, string> = {
   crucifix: "Select the Crucifix",
@@ -372,7 +373,7 @@ export function InteractiveRosaryMap() {
           can show you the next prayer and help you follow along.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <MapLink href="/pray/custom">Pray with guidance</MapLink>
+          <MapLink href={todaysRosaryStepHref}>Pray with guidance</MapLink>
           <MapLink href="/builder">Build a simple guide</MapLink>
           <MapLink href="#welcome">Read the full beginner guide</MapLink>
         </div>

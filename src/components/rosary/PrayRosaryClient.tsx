@@ -21,13 +21,18 @@ import {
   getSavedRosaryConfigs,
   setActiveRosaryConfig,
 } from "@/lib/rosary/storage";
+import {
+  createTodaysRosaryConfig,
+  isTodaysRosaryRequest,
+} from "@/lib/rosary/todaysRosary";
 import type { RenderedRosaryStep, UserRosaryConfig } from "@/lib/rosary/types";
 
 type PrayerViewMode = "scroll" | "step";
 
 export function PrayRosaryClient() {
+  const todaysRosaryConfig = useMemo(() => createTodaysRosaryConfig(), []);
   const [configs, setConfigs] = useState<UserRosaryConfig[]>([]);
-  const [selectedConfigId, setSelectedConfigId] = useState("default");
+  const [selectedConfigId, setSelectedConfigId] = useState(todaysRosaryConfig.id);
   const [viewMode, setViewMode] = useState<PrayerViewMode>("scroll");
   const [largeText, setLargeText] = useState(true);
   const [showLeaderNotes, setShowLeaderNotes] = useState(true);
@@ -38,28 +43,40 @@ export function PrayRosaryClient() {
   useEffect(() => {
     queueMicrotask(() => {
       const savedConfigs = getSavedRosaryConfigs();
-      setConfigs(savedConfigs);
-      const activeConfig = getActiveRosaryConfig() ?? savedConfigs[0];
-      if (activeConfig) {
-        setSelectedConfigId(activeConfig.id);
-        setLargeText(activeConfig.preferences.defaultLargeText);
-        setShowLeaderNotes(activeConfig.preferences.showLeaderNotes);
-        setShowRepeatedPrayers(activeConfig.preferences.showRepeatedPrayersIndividually);
-      }
-
       const params = new URLSearchParams(window.location.search);
+      const requestedGuide = params.get("guide");
+      setConfigs(savedConfigs);
+      const requestedSavedConfig =
+        requestedGuide && !isTodaysRosaryRequest(params)
+          ? savedConfigs.find((config) => config.id === requestedGuide)
+          : undefined;
+      const activeConfig = requestedSavedConfig ?? getActiveRosaryConfig() ?? savedConfigs[0];
+      const shouldUseTodaysRosary = isTodaysRosaryRequest(params) || !activeConfig;
+      const startingConfig = shouldUseTodaysRosary ? todaysRosaryConfig : activeConfig;
+
+      setSelectedConfigId(startingConfig.id);
+      setLargeText(startingConfig.preferences.defaultLargeText);
+      setShowLeaderNotes(startingConfig.preferences.showLeaderNotes);
+      setShowRepeatedPrayers(startingConfig.preferences.showRepeatedPrayersIndividually);
+
       if (params.get("mode") === "step") {
         setViewMode("step");
       }
+
+      if (params.get("mode") === "read") {
+        setViewMode("scroll");
+      }
     });
-  }, []);
+  }, [todaysRosaryConfig]);
 
   const selectedConfig = useMemo(() => {
     return (
-      configs.find((config) => config.id === selectedConfigId) ??
+      (selectedConfigId === todaysRosaryConfig.id
+        ? todaysRosaryConfig
+        : configs.find((config) => config.id === selectedConfigId)) ??
       normalizeRosaryConfig(createDefaultUserConfigFromTemplate("standard-rosary"))
     );
-  }, [configs, selectedConfigId]);
+  }, [configs, selectedConfigId, todaysRosaryConfig]);
 
   const flow = useMemo(() => buildRosaryFlow(selectedConfig), [selectedConfig]);
   const mysterySet = useMemo(() => getMysterySetForConfig(selectedConfig), [selectedConfig]);
@@ -91,9 +108,13 @@ export function PrayRosaryClient() {
     setSelectedConfigId(id);
     setExpandAll(false);
     setCollapseAll(false);
-    const config = configs.find((item) => item.id === id);
+    const config = id === todaysRosaryConfig.id
+      ? todaysRosaryConfig
+      : configs.find((item) => item.id === id);
     if (config) {
-      setActiveRosaryConfig(config.id);
+      if (config.id !== todaysRosaryConfig.id) {
+        setActiveRosaryConfig(config.id);
+      }
       setLargeText(config.preferences.defaultLargeText);
       setShowLeaderNotes(config.preferences.showLeaderNotes);
       setShowRepeatedPrayers(config.preferences.showRepeatedPrayersIndividually);
@@ -119,10 +140,10 @@ export function PrayRosaryClient() {
         setShowLeaderNotes(next.preferences.showLeaderNotes);
         setShowRepeatedPrayers(next.preferences.showRepeatedPrayersIndividually);
       } else {
-        setSelectedConfigId("default");
-        setLargeText(true);
-        setShowLeaderNotes(true);
-        setShowRepeatedPrayers(false);
+        setSelectedConfigId(todaysRosaryConfig.id);
+        setLargeText(todaysRosaryConfig.preferences.defaultLargeText);
+        setShowLeaderNotes(todaysRosaryConfig.preferences.showLeaderNotes);
+        setShowRepeatedPrayers(todaysRosaryConfig.preferences.showRepeatedPrayersIndividually);
       }
     }
   }
@@ -187,7 +208,7 @@ export function PrayRosaryClient() {
               onChange={(event) => selectConfig(event.target.value)}
               className="interactive-field mt-2 w-full rounded-md border border-blue-900/20 bg-white px-3 py-2.5 text-base"
             >
-              {configs.length === 0 ? <option value="default">Default Standard Rosary</option> : null}
+              <option value={todaysRosaryConfig.id}>Today&apos;s Rosary - built in</option>
               {configs.map((config) => (
                 <option key={config.id} value={config.id}>
                   {config.name}
@@ -196,7 +217,7 @@ export function PrayRosaryClient() {
             </select>
             {configs.length === 0 ? (
               <p className="mt-3 text-sm leading-6 text-slate-700">
-                No saved Rosary styles yet. You can pray the default or{" "}
+                No saved Rosary styles yet. Today&apos;s Rosary is ready now, or you can{" "}
                 <Link className="interactive-link font-semibold text-blue-900 underline" href="/builder">
                   build your own
                 </Link>

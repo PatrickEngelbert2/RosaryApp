@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
+import { todaysRosaryReadHref } from "@/lib/rosary/todaysRosaryRoutes";
 
 export function Footer() {
   const links = [
     { href: "/learn/rosary", label: "New to the Rosary?" },
-    { href: "/pray/custom", label: "Pray" },
+    { href: todaysRosaryReadHref, label: "Pray" },
     { href: "/builder", label: "Build a Guide" },
     { href: "/cards", label: "Guide Cards" },
     { href: "/lead", label: "Lead a Walk" },

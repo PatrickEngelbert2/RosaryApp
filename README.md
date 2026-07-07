@@ -8,7 +8,7 @@ Current Vercel deployment: [walktherosary.vercel.app](https://walktherosary.verc
 
 ## Core Features
 
-- Pray the Rosary from the website.
+- Pray Today's Rosary immediately from the website without building or saving a guide first.
 - Learn what the Rosary is through a beginner-friendly "New to the Rosary?" path.
 - Explore a simplified interactive Rosary map that explains the crucifix, beads, mysteries, closing prayers, and optional saint invocations.
 - Create a saved guide quickly with the Quick Builder wizard.
@@ -83,7 +83,8 @@ $env:NO_OPEN="1"; npm start
 - `/learn/rosary` - Beginner-friendly explanation of the Rosary, including the interactive Rosary map
 - `/builder` - Build and save a Rosary guide with the Quick Builder or Custom Builder
 - `/pray` - Static default Rosary flow
-- `/pray/custom` - Pray a saved custom Rosary
+- `/pray/custom?guide=today` - Pray the built-in Today's Rosary
+- `/pray/custom` - Pray Today's Rosary or choose a saved custom Rosary
 - `/cards` - Build printable guide cards
 - `/cards/print` - Print or save front/back guide cards
 - `/lead` - Practical guidance for leading a walk
@@ -139,7 +140,9 @@ The Build a Guide page also includes a Guide Backup section. Use it to download 
 
 ## Prayer Workflow
 
-The Custom Pray page at `/pray/custom` has two prayer views for saved guides:
+The Custom Pray page at `/pray/custom` opens with a built-in Today's Rosary when no saved guide is requested. This default uses today's mysteries, grouped repeated prayers, Hail Holy Queen, and the Rosary Closing Prayer without leader notes, saint invocations, Memorare, or St. Michael. It is not saved to the browser unless the user explicitly creates or saves a guide.
+
+The Custom Pray page also has two prayer views for Today's Rosary and saved guides:
 
 - Read guide: the original scroll-based prayer view with collapsible prayer text, large-text controls, repeated-prayer display controls, and optional leader notes.
 - Pray step by step: a focused prayer mode that shows one prayer, mystery announcement, instruction, leader note, pause, saint invocation, or closing action at a time.

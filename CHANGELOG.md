@@ -8,6 +8,7 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Changed expanded RSV2CE readings to a flowing Bible-style passage with inline superscript verse numbers and subtle separators where selected verses skip ahead.
 - Restored collapsed-by-default RSV2CE Scripture readings in prayer modes, keeping references visible and adding accessible Show Scripture and Hide Scripture controls with motion-aware transitions.
 - Added authorized RSV2CE Scripture readings for all twenty Rosary mysteries, preserving individual verse numbers and structured metadata.
 - Added the required RSV2CE copyright attribution and Ignatius RSV2CE hyperlink for digital reading contexts.

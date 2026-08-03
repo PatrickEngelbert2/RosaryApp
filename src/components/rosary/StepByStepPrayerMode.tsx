@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ScriptureReadingBlock } from "@/components/rosary/ScriptureReadingBlock";
 import {
   clampPrayerStepIndex,
   createPrayerSteps,
@@ -299,6 +300,11 @@ function FocusedPrayerStepCard({ step }: { step: PrayerStep }) {
       </p>
       <h3 className="mt-2 text-3xl font-bold leading-tight text-blue-900">{step.title}</h3>
       {step.subtitle ? <p className="mt-3 text-base leading-7 text-slate-700">{step.subtitle}</p> : null}
+      {step.scriptureReading ? (
+        <div className="mt-5">
+          <ScriptureReadingBlock reading={step.scriptureReading} />
+        </div>
+      ) : null}
       {step.type === "repeated-prayer" && step.repeatCount ? (
         <p className="mt-3 rounded-md bg-cream-100 px-4 py-3 font-medium text-slate-700">
           Pray this prayer {step.repeatCount} times, then tap Next.

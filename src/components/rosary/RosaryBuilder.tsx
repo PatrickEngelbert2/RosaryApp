@@ -209,6 +209,17 @@ export function RosaryBuilder() {
     }));
   }
 
+  function updateIncludeScriptureReadings(includeScriptureReadings: boolean) {
+    setConfig((current) => ({
+      ...current,
+      preferences: {
+        ...current.preferences,
+        includeScriptureReadings,
+      },
+      updatedAt: new Date().toISOString(),
+    }));
+  }
+
   function updateShowLeaderNotes(showLeaderNotes: boolean) {
     setConfig((current) => ({
       ...current,
@@ -664,6 +675,37 @@ export function RosaryBuilder() {
             <span className="mt-1 block text-sm leading-6 text-slate-700">
               Useful if someone does not have a physical rosary and wants the guide to count each
               Hail Mary. If unchecked, repeated prayers stay grouped to keep the guide shorter.
+            </span>
+          </span>
+        </label>
+      </CollapsibleBuilderSection>
+
+      <CollapsibleBuilderSection
+        eyebrow="Step 3"
+        title="Scripture readings"
+        description="Choose whether mystery announcements include RSV2CE Scripture readings."
+        helpLabel="Scripture readings help"
+        helpText="When enabled, each mystery includes its RSV2CE reference and a short verse-numbered passage. The canonical Scripture text cannot be edited in Preview the flow."
+        status={
+          config.preferences.includeScriptureReadings
+            ? "Readings included"
+            : "Readings hidden"
+        }
+      >
+        <label className="flex items-start gap-3 rounded-md bg-cream-50 px-4 py-3">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={config.preferences.includeScriptureReadings}
+            onChange={(event) => updateIncludeScriptureReadings(event.target.checked)}
+          />
+          <span>
+            <span className="block font-medium text-slate-900">
+              Include Scripture readings for mysteries
+            </span>
+            <span className="mt-1 block text-sm leading-6 text-slate-700">
+              Prayer and step-by-step modes show the authorized RSV2CE readings by default.
+              Guide Cards have their own print setting because full readings can make cards dense.
             </span>
           </span>
         </label>

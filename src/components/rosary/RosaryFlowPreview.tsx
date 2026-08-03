@@ -344,10 +344,20 @@ function PreviewStep({
             <p className="mt-2 text-sm leading-6 text-slate-700">{step.prayer.incipit}</p>
           ) : null}
           {step.mystery ? (
-            <p className="mt-2 text-sm leading-6 text-slate-700">
-              {step.mystery.setName}
-              {step.mystery.fruitOfMystery ? ` - Fruit: ${step.mystery.fruitOfMystery}` : ""}
-            </p>
+            <div className="mt-2 text-sm leading-6 text-slate-700">
+              <p>
+                {step.mystery.setName}
+                {step.mystery.fruitOfMystery ? ` - Fruit: ${step.mystery.fruitOfMystery}` : ""}
+              </p>
+              {step.mystery.reading ? (
+                <p>
+                  Scripture: {step.mystery.reading.reference} -{" "}
+                  {step.mystery.reading.verses[0]?.text}
+                </p>
+              ) : step.mystery.scriptureReference ? (
+                <p>Scripture: {step.mystery.scriptureReference}</p>
+              ) : null}
+            </div>
           ) : null}
           {step.text && !step.prayer ? (
             <p className="mt-2 text-sm leading-6 text-slate-700">{step.text}</p>

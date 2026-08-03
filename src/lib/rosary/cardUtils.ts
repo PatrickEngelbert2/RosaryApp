@@ -37,6 +37,7 @@ export function createDefaultGuideCardLayoutOptions(): GuideCardLayoutOptions {
     cardSize: DEFAULT_GUIDE_CARD_SIZE,
     cardCount: DEFAULT_CARD_COUNT,
     fullPrayerIds: [...DEFAULT_FULL_PRAYER_IDS],
+    includeScriptureReadings: false,
     includeOverflowWarnings: true,
   };
 }
@@ -51,6 +52,7 @@ export function normalizeGuideCardLayoutOptions(
     cardSize: normalizeGuideCardSize(options?.cardSize),
     cardCount: clampCardCount(Number(options?.cardCount ?? defaults.cardCount)),
     fullPrayerIds: [...new Set(fullPrayerIds)],
+    includeScriptureReadings: options?.includeScriptureReadings ?? defaults.includeScriptureReadings,
     includeOverflowWarnings: options?.includeOverflowWarnings ?? defaults.includeOverflowWarnings,
   };
 }

@@ -114,9 +114,9 @@ function createBasePrayerStep(
     decadeIndex: mystery?.number,
     mysteryId: mystery?.id,
     mysteryName: mystery?.title,
-    mysteryTitle: mystery ? `${ordinalLabel(mystery.number)} ${mystery.setName} Mystery` : undefined,
+    mysteryTitle: getContextMysteryTitle(mystery),
     fruit: mystery?.fruitOfMystery,
-    scriptureReference: mystery?.scriptureReference,
+    scriptureReference: mystery?.reading?.reference ?? mystery?.scriptureReference,
     leaderOnly: step.leaderOnly,
   };
 }
@@ -138,9 +138,14 @@ function createNonPrayerStep(
     decadeIndex: mystery?.number,
     mysteryId: mystery?.id,
     mysteryName: mystery?.title,
-    mysteryTitle: mystery ? `${ordinalLabel(mystery.number)} ${mystery.setName} Mystery` : undefined,
+    mysteryTitle: getContextMysteryTitle(mystery),
     fruit: step.mystery?.fruitOfMystery ?? mystery?.fruitOfMystery,
-    scriptureReference: step.mystery?.scriptureReference ?? mystery?.scriptureReference,
+    scriptureReference:
+      step.mystery?.reading?.reference ??
+      step.mystery?.scriptureReference ??
+      mystery?.reading?.reference ??
+      mystery?.scriptureReference,
+    scriptureReading: step.mystery?.reading,
     leaderOnly: step.leaderOnly,
   };
 }
@@ -177,4 +182,12 @@ function ordinalLabel(value: number): string {
   if (value === 4) return "Fourth";
   if (value === 5) return "Fifth";
   return `${value}th`;
+}
+
+function getContextMysteryTitle(mystery: RenderedRosaryStep["mystery"]): string | undefined {
+  if (!mystery) {
+    return undefined;
+  }
+
+  return `${ordinalLabel(mystery.number)} ${mystery.setName.replace(/\s+Mysteries$/, "")} Mystery`;
 }

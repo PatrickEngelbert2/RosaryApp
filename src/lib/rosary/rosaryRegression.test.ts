@@ -7,6 +7,15 @@ import {
   beginnerRosaryRoute,
   beginnerStartLinks,
 } from "@/content/beginner-rosary";
+import {
+  formatMysteryReadingForCard,
+  formatMysteryReadingText,
+  ignatiusRsv2ceUrl,
+  mysteryReadings,
+  rsv2ceCopyrightNotice,
+  totalMysteryReadingVerseCount,
+} from "@/content/mystery-readings";
+import { mysteriesById, mysterySets } from "@/content/mysteries";
 import { prayersById } from "@/content/prayers";
 import {
   getNextRosaryMapPartId,
@@ -57,9 +66,11 @@ import {
   updateLeaderNoteInConfig,
 } from "@/lib/rosary/leaderNotes";
 import {
+  buildMysterySummary,
   generateGuideCardsFromConfig,
   getRelevantGuidePrayerOptions,
 } from "@/lib/rosary/generateGuideCards";
+import { Rsv2ceCopyrightNotice } from "@/components/common/Rsv2ceCopyrightNotice";
 import {
   deleteGuideFlowItem,
   moveGuideFlowItem,
@@ -325,6 +336,197 @@ describe("beginner Rosary onboarding content", () => {
     expect(steps.some((step) => step.type === "repeated-prayer" && step.repeatCount === 10)).toBe(true);
     expect(steps.some((step) => step.prayerId === "hail-holy-queen")).toBe(true);
     expect(steps.some((step) => step.prayerId === "closing-prayer")).toBe(true);
+  });
+});
+
+describe("RSV2CE mystery readings", () => {
+  it("keeps the authorized reading data complete, exact, and under the permission limit", () => {
+    const requiredNotice =
+      "Scripture quotations are from the Revised Standard Version of the Bible—Second Catholic Edition (Ignatius Edition), copyright © 2006 National Council of the Churches of Christ in the United States of America. Used by permission. All rights reserved.";
+    const pericopeHeadings = [
+      "The Resurrection of Jesus",
+      "The Coming of the Holy Spirit",
+      "The Transfiguration",
+      "The Crucifixion of Jesus",
+      "The Woman and the Dragon",
+    ];
+    const verseText = mysteryReadings
+      .flatMap((reading) => reading.verses.map((verse) => verse.text))
+      .join(" ");
+
+    expect(mysteryReadings).toHaveLength(20);
+    expect(new Set(mysteryReadings.map((reading) => reading.mysteryId)).size).toBe(20);
+    expect(totalMysteryReadingVerseCount).toBe(64);
+    expect(totalMysteryReadingVerseCount).toBeLessThan(500);
+    expect(rsv2ceCopyrightNotice).toBe(requiredNotice);
+    expect(ignatiusRsv2ceUrl).toBe("https://ignatius.com/books/bibles-bible-resources/rsv2ce/");
+
+    mysteryReadings.forEach((reading) => {
+      expect(reading.reference).toBeTruthy();
+      expect(reading.title).toBeTruthy();
+      expect(reading.translation).toBe("RSV2CE");
+      expect(reading.source).toBe("Ignatius Edition");
+      expect(reading.verseCount).toBe(reading.verses.length);
+      expect(reading.verses.every((verse) => verse.verse.trim() && verse.text.trim())).toBe(true);
+      expect(reading.verses.some((verse) => /placeholder/i.test(verse.text))).toBe(false);
+    });
+
+    pericopeHeadings.forEach((heading) => {
+      expect(verseText).not.toContain(heading);
+    });
+    expect(mysteriesById.eucharist.reading?.verses.find((verse) => verse.verse === "20")?.text).toBe(
+      "And likewise the cup after supper, saying, “This cup which is poured out for you is the new covenant in my blood.",
+    );
+    expect(mysteriesById.resurrection.reading?.verses.find((verse) => verse.verse === "5")?.text).toBe(
+      "and as they were frightened and bowed their faces to the ground, the men said to them, “Why do you seek the living among the dead? He is not here, but has risen.",
+    );
+    expect(mysteriesById["carrying-cross"].reading?.verses.find((verse) => verse.verse === "17")?.text).toContain(
+      "Gol′gotha.",
+    );
+  });
+
+  it("maps every mystery set to the expected reading references", () => {
+    const expectedReferencesBySet = {
+      joyful: ["Luke 1:30-33, 38", "Luke 1:41-45", "Luke 2:6-7, 10-11", "Luke 2:22, 25, 34-35", "Luke 2:46-49"],
+      luminous: ["Matthew 3:16-17", "John 2:3-5, 11", "Mark 1:14-15", "Matthew 17:1-2, 5", "Luke 22:19-20"],
+      sorrowful: ["Luke 22:41-44", "John 19:1", "Matthew 27:28-30", "John 19:16-17", "Luke 23:44-46"],
+      glorious: ["Luke 24:1-6", "Acts 1:9-11", "Acts 2:1-4", "Luke 1:48-49", "Revelation 12:1"],
+    };
+    const mappedMysteries = mysterySets.flatMap((set) =>
+      set.mysteries.map((mystery) => ({ mystery, setId: set.id })),
+    );
+
+    expect(mappedMysteries).toHaveLength(20);
+    mappedMysteries.forEach(({ mystery, setId }) => {
+      expect(mystery.reading?.mysteryId).toBe(mystery.id);
+      expect(mystery.reading?.mysterySet).toBe(setId);
+      expect(mystery.reading?.mysteryNumber).toBe(mystery.number);
+    });
+    mysterySets.forEach((set) => {
+      expect(set.mysteries.map((mystery) => mystery.reading?.reference)).toEqual(
+        expectedReferencesBySet[set.id],
+      );
+    });
+  });
+
+  it("includes readings in Today's Rosary while preserving the simple default prayer shape", () => {
+    const config = createTodaysRosaryConfig();
+    const flow = buildRosaryFlow(config);
+    const mysterySteps = flow.filter((step) => step.mystery);
+    const expectedReferences = mysterySets
+      .find((set) => set.id === config.selectedMysterySetId)
+      ?.mysteries.map((mystery) => mystery.reading?.reference);
+
+    expect(config.preferences.includeScriptureReadings).toBe(true);
+    expect(mysterySteps).toHaveLength(5);
+    expect(mysterySteps.map((step) => step.mystery?.reading?.reference)).toEqual(expectedReferences);
+    expect(mysterySteps.every((step) => step.mystery?.reading?.verses.length)).toBe(true);
+    expect(flow.some((step) => step.leaderOnly)).toBe(false);
+    expect(flow.some((step) => step.id === "saint-invocations")).toBe(false);
+  });
+
+  it("surfaces readings in Custom Pray and can hide them from a guide preference", () => {
+    const baseGuide = createTestGuide();
+    const readingGuide = createTestGuide({
+      preferences: {
+        ...baseGuide.preferences,
+        includeScriptureReadings: true,
+      },
+    });
+    const hiddenGuide = createTestGuide({
+      preferences: {
+        ...baseGuide.preferences,
+        includeScriptureReadings: false,
+      },
+    });
+    const visibleMysteryStep = buildRosaryFlow(readingGuide).find((step) => step.mystery?.id === "agony-in-garden");
+    const hiddenMysteryStep = buildRosaryFlow(hiddenGuide).find((step) => step.mystery?.id === "agony-in-garden");
+
+    expect(visibleMysteryStep?.mystery?.reading?.reference).toBe("Luke 22:41-44");
+    expect(formatMysteryReadingText(visibleMysteryStep!.mystery!.reading!)).toContain(
+      "41. And he withdrew from them about a stone’s throw",
+    );
+    expect(hiddenMysteryStep?.mystery?.reading).toBeUndefined();
+  });
+
+  it("adds readings to step-by-step mystery steps without changing repeated-prayer behavior", () => {
+    const config = createTestGuide();
+    const groupedSteps = createPrayerSteps(config, { repeatedPrayerMode: "group" });
+    const countedSteps = createPrayerSteps(config, { repeatedPrayerMode: "count" });
+    const groupedMystery = groupedSteps.find((step) => step.type === "mystery" && step.mysteryId === "agony-in-garden");
+
+    expect(groupedMystery?.scriptureReading?.reference).toBe("Luke 22:41-44");
+    expect(formatMysteryReadingText(groupedMystery!.scriptureReading!)).toContain(
+      "42. “Father, if thou art willing, remove this cup from me",
+    );
+    expect(groupedSteps.some((step) => step.type === "repeated-prayer" && step.repeatCount === 10)).toBe(true);
+    expect(
+      countedSteps.some(
+        (step) => step.prayerId === "hail-mary" && step.decadeIndex === 1 && step.repeatIndex === 4,
+      ),
+    ).toBe(true);
+  });
+
+  it("shows readings in builder preview data without letting preview edits mutate canonical text", () => {
+    const config = createTestGuide();
+    const mysteryStep = buildRosaryFlow(config).find((step) => step.mystery?.id === "agony-in-garden");
+    const canonicalFirstVerse = mysteriesById["agony-in-garden"].reading?.verses[0].text;
+    const editedConfig = createTestGuide({
+      guideFlowEdits: setGuideFlowItemText(undefined, mysteryStep?.id ?? "", "Edited mystery announcement."),
+    });
+    const editedStep = buildRosaryFlow(editedConfig).find((step) => step.id === mysteryStep?.id);
+
+    expect(mysteryStep?.mystery?.reading?.reference).toBe("Luke 22:41-44");
+    expect(mysteryStep?.mystery?.reading?.verses[0].text).toBe(canonicalFirstVerse);
+    expect(editedStep?.text).toBe("Edited mystery announcement.");
+    expect(mysteriesById["agony-in-garden"].reading?.verses[0].text).toBe(canonicalFirstVerse);
+  });
+
+  it("keeps Guide Card readings opt-in and includes the required print notice when selected", () => {
+    const config = createTestGuide();
+    const referenceOnly = generateGuideCardsFromConfig(
+      config,
+      { cardSize: "full-1", cardCount: 1, includeScriptureReadings: false },
+      fixedDate,
+    );
+    const withReadings = generateGuideCardsFromConfig(
+      config,
+      { cardSize: "full-1", cardCount: 1, includeScriptureReadings: true },
+      fixedDate,
+    );
+    const referenceOnlyText = generatedText(referenceOnly.cards[0]);
+    const withReadingsText = generatedText(withReadings.cards[0]);
+
+    expect(referenceOnly.includesScriptureReadings).toBe(false);
+    expect(referenceOnlyText).toContain("Scripture: Luke 22:41-44.");
+    expect(referenceOnlyText).not.toContain("41. And he withdrew from them about a stone’s throw");
+    expect(withReadings.includesScriptureReadings).toBe(true);
+    expect(withReadingsText).toContain(rsv2ceCopyrightNotice);
+    expect(withReadingsText).toContain(formatMysteryReadingForCard(mysteriesById["agony-in-garden"].reading!));
+    expect(buildMysterySummary(mysterySets.find((set) => set.id === "sorrowful")!, true)[0].text).toContain(
+      "41. And he withdrew from them about a stone’s throw",
+    );
+  });
+
+  it("renders the digital notice with the exact notice string and Ignatius link target", () => {
+    const notice = Rsv2ceCopyrightNotice({}) as {
+      props: {
+        children: unknown;
+        "aria-label": string;
+      };
+    };
+    const children = Array.isArray(notice.props.children) ? notice.props.children : [notice.props.children];
+    const link = children.find(
+      (child): child is { props: { href: string; children: string } } =>
+        typeof child === "object" &&
+        child !== null &&
+        "props" in child &&
+        (child as { props?: { href?: string } }).props?.href === ignatiusRsv2ceUrl,
+    );
+
+    expect(notice.props["aria-label"]).toBe(rsv2ceCopyrightNotice);
+    expect(link?.props.href).toBe(ignatiusRsv2ceUrl);
+    expect(link?.props.children).toBe("Ignatius Edition");
   });
 });
 
@@ -1046,6 +1248,9 @@ describe("step-by-step prayer mode", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(steps.some((step) => step.prayerId === "apostles-creed")).toBe(true);
     expect(steps.some((step) => step.type === "mystery" && step.mysteryName === "The Agony in the Garden")).toBe(true);
+    expect(steps.find((step) => step.type === "mystery" && step.mysteryName === "The Agony in the Garden")?.mysteryTitle).toBe(
+      "First Sorrowful Mystery",
+    );
     expect(steps.some((step) => step.prayerId === "hail-holy-queen")).toBe(true);
     expect(steps.some((step) => step.prayerId === "st-michael-prayer")).toBe(true);
     expect(steps.some((step) => step.type === "saint-invocation" && step.body?.includes("Saint Joseph"))).toBe(true);
@@ -1384,7 +1589,7 @@ describe("card content generation", () => {
       .find((line) => line.includes("The First Sorrowful Mystery"));
 
     expect(mysteryItem).toBe(
-      "1. The First Sorrowful Mystery is The Agony in the Garden. The fruit of this mystery is Sorrow for sin.",
+      "1. The First Sorrowful Mystery is The Agony in the Garden. The fruit of this mystery is Sorrow for sin. Scripture: Luke 22:41-44.",
     );
     expect(generatedText(generated.cards[0])).not.toMatch(/\nSorrow for sin\./);
   });

@@ -29,6 +29,10 @@ This is Walk the Rosary, a Catholic Rosary website for helping people pray the R
 ## Content Guidance
 
 - Keep prayer text, mysteries, rosary sequences, leader guides, and printable resource metadata in structured content files under `src/content`.
+- Keep authorized RSV2CE mystery readings in `src/content/mystery-readings.ts`. Do not alter supplied RSV2CE verse text, punctuation, spelling, capitalization, apostrophes, quotation marks, or hyphenation unless the user explicitly verifies a source correction.
+- Do not invent, paraphrase, fetch, or substitute Scripture text. Use only supplied/authorized text, and avoid re-adding pericope headings as verse text.
+- Do not add additional RSV2CE verses without checking the permission scope and keeping the total verse count under the authorized limit.
+- Keep the required RSV2CE copyright notice and Ignatius RSV2CE hyperlink in digital contexts where readings appear, and include the notice at the front of printed material when readings are printed.
 - Preserve prayer language support as a per-prayer variant system. Do not replace it with a global all-or-nothing language mode.
 - Public builder names are Quick Builder for the guided question flow and Custom Builder for detailed guide editing. Avoid reintroducing Easy Builder or Advanced Builder in user-facing UI.
 - Keep Custom Builder prompts scoped. Do not bundle later saint picker modals, preview drag/drop editing, deep teaching panels, card dimension controls, or unrelated systems into small organization passes unless explicitly requested.
@@ -66,3 +70,13 @@ This is Walk the Rosary, a Catholic Rosary website for helping people pray the R
 - Mention whether lint, build, and relevant tests were run in the final response.
 - Keep documentation professional and accurate.
 - Do not claim features are complete unless they were implemented and tested.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

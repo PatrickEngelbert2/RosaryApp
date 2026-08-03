@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Rsv2ceCopyrightNotice } from "@/components/common/Rsv2ceCopyrightNotice";
 import { CollapsiblePrayer } from "@/components/rosary/CollapsiblePrayer";
 import { MysteryPrayerCard } from "@/components/rosary/MysteryPrayerCard";
 import { StepByStepPrayerMode } from "@/components/rosary/StepByStepPrayerMode";
@@ -92,9 +93,13 @@ export function PrayRosaryClient() {
       step,
       stepNumber: step.prayer
         ? visibleFlow.slice(0, index + 1).filter((item) => item.prayer).length
-        : undefined,
+      : undefined,
     }));
   }, [visibleFlow]);
+  const hasScriptureReadings = useMemo(
+    () => visibleFlow.some((step) => Boolean(step.mystery?.reading)),
+    [visibleFlow],
+  );
   const modeLabel =
     selectedConfig.mysterySetMode === "today" ? "Today's mysteries" : "Manually selected";
   const dateLabel = new Intl.DateTimeFormat(undefined, {
@@ -303,24 +308,30 @@ export function PrayRosaryClient() {
       </Card>
 
       {viewMode === "step" ? (
-        <StepByStepPrayerMode
-          config={selectedConfig}
-          showLeaderNotes={showLeaderNotes}
-        />
+        <>
+          <StepByStepPrayerMode
+            config={selectedConfig}
+            showLeaderNotes={showLeaderNotes}
+          />
+          {hasScriptureReadings ? <Rsv2ceCopyrightNotice /> : null}
+        </>
       ) : (
-        <ol className="space-y-3">
-          {displayFlow.map(({ step, stepNumber }) => (
-            <li key={step.id}>
-              <PrayerFlowStep
-                step={step}
-                stepNumber={stepNumber}
-                largeText={largeText}
-                forceExpanded={expandAll}
-                forceCollapsed={collapseAll}
-              />
-            </li>
-          ))}
-        </ol>
+        <>
+          <ol className="space-y-3">
+            {displayFlow.map(({ step, stepNumber }) => (
+              <li key={step.id}>
+                <PrayerFlowStep
+                  step={step}
+                  stepNumber={stepNumber}
+                  largeText={largeText}
+                  forceExpanded={expandAll}
+                  forceCollapsed={collapseAll}
+                />
+              </li>
+            ))}
+          </ol>
+          {hasScriptureReadings ? <Rsv2ceCopyrightNotice /> : null}
+        </>
       )}
     </div>
   );
@@ -375,7 +386,7 @@ function PrayerFlowStep({
   }
 
   if (step.mystery) {
-    return <MysteryPrayerCard mystery={step.mystery} />;
+    return <MysteryPrayerCard mystery={step.mystery} largeText={largeText} />;
   }
 
   return (

@@ -33,6 +33,21 @@ export type Prayer = {
 
 export type MysterySetId = "joyful" | "luminous" | "sorrowful" | "glorious";
 
+export type MysteryReading = {
+  mysteryId: string;
+  mysterySet: MysterySetId;
+  mysteryNumber: number;
+  title: string;
+  reference: string;
+  verseCount: number;
+  translation: "RSV2CE";
+  source: "Ignatius Edition";
+  verses: {
+    verse: string;
+    text: string;
+  }[];
+};
+
 export type Mystery = {
   id: string;
   setId: MysterySetId;
@@ -43,8 +58,7 @@ export type Mystery = {
   scriptureReference?: string;
   fruitOfMystery?: string;
   leaderFruitLine?: string;
-  readingTranslation?: "RSV-2CE";
-  readingText?: string;
+  reading?: MysteryReading;
   reflection?: string;
   shortReflection?: string;
   shortLabel?: string;
@@ -160,6 +174,7 @@ export type PrayerStep = {
   mysteryTitle?: string;
   fruit?: string;
   scriptureReference?: string;
+  scriptureReading?: MysteryReading;
   sectionId?: string;
   leaderOnly?: boolean;
 };
@@ -185,6 +200,7 @@ export type RosaryPreferences = {
   showLeaderNotes: boolean;
   includeOptionalClosingPrayers: PrayerId[];
   showRepeatedPrayersIndividually: boolean;
+  includeScriptureReadings: boolean;
 };
 
 export type RosaryTemplate = {
@@ -284,6 +300,7 @@ export type GuideCardLayoutOptions = {
   cardSize: GuideCardSize;
   cardCount: number;
   fullPrayerIds: PrayerId[];
+  includeScriptureReadings: boolean;
   includeOverflowWarnings: boolean;
 };
 
@@ -402,4 +419,5 @@ export type GeneratedGuideCardSet = {
   warnings: string[];
   layoutOptions: GuideCardLayoutOptions;
   cardsPerPage: number;
+  includesScriptureReadings: boolean;
 };

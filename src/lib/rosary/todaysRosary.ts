@@ -37,6 +37,7 @@ export function createTodaysRosaryConfig(date = new Date()): UserRosaryConfig {
       showLeaderNotes: false,
       includeOptionalClosingPrayers: defaultClosingPrayerIds,
       showRepeatedPrayersIndividually: false,
+      includeScriptureReadings: true,
     },
     prayerLanguageById: {},
     guideFlowEdits: undefined,

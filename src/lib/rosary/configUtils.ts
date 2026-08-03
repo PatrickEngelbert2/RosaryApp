@@ -43,6 +43,7 @@ export function createDefaultUserConfigFromTemplate(
       showLeaderNotes: true,
       includeOptionalClosingPrayers: defaultClosingPrayerIds,
       showRepeatedPrayersIndividually: false,
+      includeScriptureReadings: true,
     },
     prayerLanguageById: {},
   };
@@ -97,6 +98,7 @@ export function normalizeRosaryConfig(config: UserRosaryConfig): UserRosaryConfi
       includeOptionalClosingPrayers: selectedClosingPrayerIds,
       showRepeatedPrayersIndividually:
         config.preferences?.showRepeatedPrayersIndividually ?? false,
+      includeScriptureReadings: config.preferences?.includeScriptureReadings ?? true,
     },
     prayerLanguageById: normalizePrayerLanguageById(config.prayerLanguageById),
     guideFlowEdits: normalizeGuideFlowEdits(config.guideFlowEdits),

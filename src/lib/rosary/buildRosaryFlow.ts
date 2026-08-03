@@ -186,16 +186,19 @@ function renderDecade(
 ): RenderedRosaryStep[] {
   const baseOrder = step.order + mystery.number;
   const collapse = step.defaultCollapsed ?? config.preferences.defaultCollapseKnownPrayers;
+  const displayMystery = config.preferences.includeScriptureReadings
+    ? mystery
+    : { ...mystery, reading: undefined };
 
   const steps: RenderedRosaryStep[] = [
     ...renderGuidance(config, "before-each-decade", baseOrder - 0.05, mystery.number),
     {
       id: `${step.id}-${mystery.id}-mystery`,
       type: "mystery",
-      title: mystery.title,
-      mystery,
-      text: mystery.reflection,
-      description: mystery.description,
+      title: displayMystery.title,
+      mystery: displayMystery,
+      text: displayMystery.reflection,
+      description: displayMystery.description,
       defaultCollapsed: false,
       leaderOnly: false,
       cardEligible: true,

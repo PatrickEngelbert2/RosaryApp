@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Rsv2ceCopyrightNotice } from "@/components/common/Rsv2ceCopyrightNotice";
 import { useMeasuredGuideCardLayout } from "@/components/cards/GuideCardMeasurementHost";
 import { PrintCardPage } from "@/components/cards/PrintCardPage";
 import { normalizeGuideCardLayoutOptions } from "@/lib/rosary/cardUtils";
@@ -124,6 +125,11 @@ export function PrintCardsClient() {
               No saved guide was found, so this page is showing a default generated guide.
             </p>
           ) : null}
+          {printCardSet?.includesScriptureReadings ? (
+            <div className="mt-3">
+              <Rsv2ceCopyrightNotice />
+            </div>
+          ) : null}
           {printCardSet && printCardSet.warnings.length > 0 ? (
             <div className="mt-3 space-y-2 rounded-md bg-cream-100 px-4 py-3 text-sm font-medium text-slate-700">
               {printCardSet.warnings.map((warning) => (
@@ -152,6 +158,9 @@ export function PrintCardsClient() {
 
       {printCardSet ? (
         <div className="print-document">
+          {printCardSet.includesScriptureReadings ? (
+            <Rsv2ceCopyrightNotice compact className="print-scripture-notice" />
+          ) : null}
           {printGroups.map((cards, index) => (
             <div key={`print-group-${index}`}>
               <PrintCardPage

@@ -1,4 +1,8 @@
 import { prayersById } from "@/content/prayers";
+import {
+  formatMysteryReadingForCard,
+  rsv2ceCopyrightNotice,
+} from "@/content/mystery-readings";
 import { buildRosaryFlow, getMysterySetForConfig } from "@/lib/rosary/buildRosaryFlow";
 import {
   clampCardCount,
@@ -159,6 +163,7 @@ export function generateGuideCardsFromConfig(
     warnings: [...new Set(warnings)],
     layoutOptions: { ...layoutOptions, cardCount },
     cardsPerPage: getCardsPerPage(layoutOptions.cardSize),
+    includesScriptureReadings: layoutOptions.includeScriptureReadings,
   };
 }
 
@@ -232,10 +237,11 @@ function buildOrderedGuideBlocks(
   const saintBlock = buildSaintInvocationBlock(config, layout);
   const guidanceLines = buildConciseGuidance(config, guidancePointsForBack, warnings);
   const leaderLines = buildLeaderNoteSummary(config, warnings);
-  const mysteryLines = buildMysterySummary(mysterySet);
+  const mysteryLines = buildMysterySummary(mysterySet, options.includeScriptureReadings);
   const mysteryEditableItems = makeEditableItems("mystery-set", mysterySet.title, mysteryLines);
 
   const blocks: GuideCardBlock[] = [
+    ...(options.includeScriptureReadings ? [scriptureNoticeBlock(layout, "front")] : []),
     sectionBlock("opening", "Opening", buildOpeningSummary(config, options, customization), layout, "prayer"),
     sectionBlock(
       "intentions",
@@ -312,11 +318,15 @@ function buildEditedFlowGuideBlocks(
   layout: GuideCardLayoutDefinition,
   customization?: GuideCardCustomization,
 ): GuideCardBlock[] {
-  return buildRosaryFlow(config)
+  const flowBlocks = buildRosaryFlow(config)
     .filter((step) => config.preferences.showLeaderNotes || !step.leaderOnly)
     .filter((step) => step.cardEligible || step.type === "section-heading")
     .map((step, index) => createEditedFlowGuideBlock(step, index, config, options, layout, customization))
     .filter((block): block is GuideCardBlock => Boolean(block));
+
+  return options.includeScriptureReadings
+    ? [scriptureNoticeBlock(layout, "edited-flow"), ...flowBlocks]
+    : flowBlocks;
 }
 
 function createEditedFlowGuideBlock(
@@ -395,8 +405,13 @@ function getEditedFlowCardLine(
     const fruit = step.mystery.fruitOfMystery
       ? ` The fruit of this mystery is ${step.mystery.fruitOfMystery}.`
       : "";
+    const reading = options.includeScriptureReadings && step.mystery.reading
+      ? ` ${formatMysteryReadingForCard(step.mystery.reading)}`
+      : step.mystery.reading
+        ? ` Scripture: ${step.mystery.reading.reference}.`
+        : "";
 
-    return editableLine(`${step.mystery.title}.${fruit}`, "mystery", {
+    return editableLine(`${step.mystery.title}.${fruit}${reading}`, "mystery", {
       title: step.mystery.title,
     });
   }
@@ -1038,6 +1053,37 @@ function sectionBlock(
   };
 }
 
+function scriptureNoticeBlock(
+  layout: GuideCardLayoutDefinition,
+  sectionGroup: string,
+): GuideCardBlock {
+  const editableItem: GuideCardEditableItem = {
+    id: "rsv2ce-copyright-notice:line-1",
+    type: "instruction",
+    sectionId: "rsv2ce-copyright-notice",
+    title: "Scripture Notice",
+    currentText: rsv2ceCopyrightNotice,
+    order: 0,
+    canToggleFullPrayer: false,
+    canEdit: false,
+    canDelete: false,
+  };
+
+  return {
+    id: "rsv2ce-copyright-notice",
+    type: "instruction",
+    heading: "Scripture Notice",
+    lines: [rsv2ceCopyrightNotice],
+    estimatedWeight: estimateBlockWeight([rsv2ceCopyrightNotice], layout, true),
+    sourceItemIds: [editableItem.id],
+    editableItems: [editableItem],
+    keepTogether: true,
+    priority: "required",
+    compact: true,
+    sectionGroup,
+  };
+}
+
 function compactGroupBlock(
   id: string,
   heading: string,
@@ -1490,16 +1536,26 @@ function buildClosingSummary(
     );
 }
 
-export function buildMysterySummary(mysterySet: MysterySet): GuideCardGeneratedLine[] {
+export function buildMysterySummary(
+  mysterySet: MysterySet,
+  includeScriptureReadings = false,
+): GuideCardGeneratedLine[] {
   const setName = mysterySet.title.replace(" Mysteries", "");
 
   return mysterySet.mysteries.map((mystery) => {
     const fruit = mystery.fruitOfMystery
       ? ` The fruit of this mystery is ${mystery.fruitOfMystery}.`
       : "";
+    const reading = includeScriptureReadings && mystery.reading
+      ? ` ${formatMysteryReadingForCard(mystery.reading)}`
+      : mystery.reading
+        ? ` Scripture: ${mystery.reading.reference}.`
+        : mystery.scriptureReference
+          ? ` Scripture: ${mystery.scriptureReference}.`
+          : "";
 
     return editableLine(
-      `${mystery.number}. The ${ordinalWord(mystery.number)} ${setName} Mystery is ${mystery.title}.${fruit}`,
+      `${mystery.number}. The ${ordinalWord(mystery.number)} ${setName} Mystery is ${mystery.title}.${fruit}${reading}`,
       "mystery",
       { title: mystery.title },
     );

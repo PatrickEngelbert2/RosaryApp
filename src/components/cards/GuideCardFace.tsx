@@ -134,6 +134,12 @@ function GuideCardBlockView({
         canDelete: editableItem.canDelete,
       }
     : undefined;
+  const canCustomizeItem = Boolean(
+    editableAction &&
+      (editableAction.canEdit !== false ||
+        editableAction.canDelete !== false ||
+        editableAction.canToggleFullPrayer !== false),
+  );
   const isDragging = Boolean(
     editHandlers?.dragState?.activeItemId &&
       editableAction?.itemId === editHandlers.dragState.activeItemId,
@@ -148,7 +154,7 @@ function GuideCardBlockView({
     <section
       className={[
         block.leaderOnly ? "leader-section" : "",
-        editHandlers && editableAction ? "guide-card-editable-item" : "",
+        editHandlers && canCustomizeItem ? "guide-card-editable-item" : "",
         isDragging ? "guide-card-dragging-item" : "",
         editHandlers?.selectedItemId &&
         editableAction?.itemId === editHandlers.selectedItemId
@@ -167,10 +173,10 @@ function GuideCardBlockView({
           ? "true"
           : undefined
       }
-      draggable={Boolean(editHandlers && editableAction)}
+      draggable={Boolean(editHandlers && canCustomizeItem)}
       aria-label={editableAction ? `Select card item: ${editableAction.title ?? editableAction.text}` : undefined}
       onDragStart={(event) => {
-        if (!editableAction) return;
+        if (!editableAction || !canCustomizeItem) return;
         event.dataTransfer.setData("text/plain", editableAction.itemId);
         event.dataTransfer.effectAllowed = "move";
         editHandlers?.onDragStart?.(editableAction.itemId);
@@ -179,7 +185,7 @@ function GuideCardBlockView({
         editHandlers?.onDragEnd?.();
       }}
       onDragOver={(event) => {
-        if (editHandlers && editableAction) {
+        if (editHandlers && editableAction && canCustomizeItem) {
           event.preventDefault();
           event.dataTransfer.dropEffect = "move";
           const rect = event.currentTarget.getBoundingClientRect();
@@ -188,7 +194,7 @@ function GuideCardBlockView({
         }
       }}
       onDrop={(event) => {
-        if (!editableAction) return;
+        if (!editableAction || !canCustomizeItem) return;
         event.preventDefault();
         const draggedItemId = event.dataTransfer.getData("text/plain");
         const rect = event.currentTarget.getBoundingClientRect();
@@ -205,11 +211,11 @@ function GuideCardBlockView({
         editHandlers?.onSelectItem?.(editableAction);
       }}
       onKeyDown={(event) => {
-        if (!editableAction || (event.key !== "Enter" && event.key !== " ")) return;
+        if (!editableAction || !canCustomizeItem || (event.key !== "Enter" && event.key !== " ")) return;
         event.preventDefault();
         editHandlers?.onSelectItem?.(editableAction);
       }}
-      tabIndex={editHandlers && editableAction ? 0 : undefined}
+      tabIndex={editHandlers && canCustomizeItem ? 0 : undefined}
     >
       {dropPosition === "before" ? <CardItemDropIndicator /> : null}
       {block.type === "heading" ? (
@@ -247,7 +253,7 @@ function GuideCardBlockView({
           ))}
         </ul>
       ) : null}
-      {editHandlers && editableAction ? (
+      {editHandlers && editableAction && canCustomizeItem ? (
         <div
           className="guide-card-item-controls"
           aria-label="Card item controls"
@@ -306,22 +312,26 @@ function GuideCardBlockView({
               {editableAction.printMode === "full" ? "Short" : "Full"}
             </button>
           ) : null}
-          <button
-            type="button"
-            aria-label="Edit item text"
-            title="Edit text"
-            onClick={() => editHandlers.onEditItem?.(editableAction.itemId, editableAction.text)}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            aria-label="Remove item"
-            title="Remove"
-            onClick={() => editHandlers.onDeleteItem?.(editableAction.itemId)}
-          >
-            Remove
-          </button>
+          {editableAction.canEdit !== false ? (
+            <button
+              type="button"
+              aria-label="Edit item text"
+              title="Edit text"
+              onClick={() => editHandlers.onEditItem?.(editableAction.itemId, editableAction.text)}
+            >
+              Edit
+            </button>
+          ) : null}
+          {editableAction.canDelete !== false ? (
+            <button
+              type="button"
+              aria-label="Remove item"
+              title="Remove"
+              onClick={() => editHandlers.onDeleteItem?.(editableAction.itemId)}
+            >
+              Remove
+            </button>
+          ) : null}
         </div>
       ) : null}
       {dropPosition === "after" ? <CardItemDropIndicator /> : null}

@@ -8,6 +8,12 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Added authorized RSV2CE Scripture readings for all twenty Rosary mysteries, preserving individual verse numbers and structured metadata.
+- Added the required RSV2CE copyright attribution and Ignatius RSV2CE hyperlink for digital reading contexts.
+- Displayed mystery Scripture readings in Custom Pray read mode and step-by-step prayer mode when guide settings include readings.
+- Wired mystery readings into the built-in Today's Rosary default pray path.
+- Added Custom Builder and Custom Builder Preview support for mystery readings while keeping canonical Scripture text separate from guide-level preview edits.
+- Added Guide Cards support for optional full Scripture readings, with references visible by default and the required RSV2CE notice included when readings are printed.
 - Added a built-in Today's Rosary default pray path that opens without requiring a saved guide.
 - Updated homepage Pray Now, Pray now, and Start Praying links to open Today's Rosary automatically.
 - Updated navigation and footer Pray links to open Today's Rosary automatically.

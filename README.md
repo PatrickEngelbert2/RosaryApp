@@ -107,11 +107,14 @@ Long-form prayer and Rosary content should stay in structured files:
 
 - `src/content/prayers.ts`
 - `src/content/mysteries.ts`
+- `src/content/mystery-readings.ts`
 - `src/content/rosary-sequences.ts`
 - `src/content/leader-guides.ts`
 - `src/content/printables.ts`
 
 Rosary transformation logic lives under `src/lib/rosary`. Pages should render structured data instead of hardcoding long prayer flows.
+
+Mystery Scripture readings are stored in `src/content/mystery-readings.ts` as authorized RSV2CE quotations with individual verse numbers, references, translation/source metadata, and a calculated verse count. The current included RSV2CE reading set contains 64 total verses, under the 500-verse permission limit. Scripture quotations are used by permission, and the required RSV2CE copyright notice appears in digital prayer contexts where readings are shown and at the front of printed Guide Card material when full readings are included.
 
 Custom Rosary guides and card sets are saved in browser localStorage. They are not synced or uploaded. The app is still in preview, so saved-guide and card-customization storage may change. Storage loading is versioned and validated; incompatible or malformed local app data is ignored and rewritten to safe defaults with an in-app recovery notice instead of crashing the page.
 
@@ -142,6 +145,8 @@ The Build a Guide page also includes a Guide Backup section. Use it to download 
 
 The Custom Pray page at `/pray/custom` opens with a built-in Today's Rosary when no saved guide is requested. This default uses today's mysteries, grouped repeated prayers, Hail Holy Queen, and the Rosary Closing Prayer without leader notes, saint invocations, Memorare, or St. Michael. It is not saved to the browser unless the user explicitly creates or saves a guide.
 
+Mystery announcement cards can include the RSV2CE Scripture reference and verse-numbered reading for each mystery. Today's Rosary includes these readings by default. Saved guides can turn mystery readings on or off from the Custom Builder.
+
 The Custom Pray page also has two prayer views for Today's Rosary and saved guides:
 
 - Read guide: the original scroll-based prayer view with collapsible prayer text, large-text controls, repeated-prayer display controls, and optional leader notes.
@@ -160,7 +165,7 @@ Switching between these two pacing modes preserves the current logical prayer po
 
 Guide cards are generated from saved Rosary guides. Build or edit a guide on `/builder`, save it locally in the browser, then choose that guide on `/cards`. The card generator creates front/back guide cards from the guide's selected mysteries, closing prayers, saint invocations, leader notes, and concise custom guidance.
 
-Users can choose the card count, card size, which prayers print in full, and the prayer language used on the cards. Card language choices can use the saved guide setting or override individual prayers to English, Latin, or Spanish. The preview can also be customized before printing: card items can be added, edited, removed, reordered with arrow controls or drag/drop, and switched between short and full prayer text where a generated canonical prayer ID is available. Added preview items can be sections, notes, leader notes, intentions, saint invocations, prayers, or custom text. Desktop users can use hover/focus controls; touch users can tap an item and use the mobile action sheet. Drag/drop shows a before/after insertion indicator so cross-section moves are clear. These card edits are saved locally as cards-only customizations and do not alter the underlying prayer guide or `/pray/custom` flow.
+Users can choose the card count, card size, whether full mystery Scripture readings print, which prayers print in full, and the prayer language used on the cards. Mystery Scripture references remain compact by default; full RSV2CE reading text is opt-in because guide cards have limited space. When printed cards include full readings, the required RSV2CE copyright notice is placed at the front of the printed material. Card language choices can use the saved guide setting or override individual prayers to English, Latin, or Spanish. The preview can also be customized before printing: card items can be added, edited, removed, reordered with arrow controls or drag/drop, and switched between short and full prayer text where a generated canonical prayer ID is available. Added preview items can be sections, notes, leader notes, intentions, saint invocations, prayers, or custom text. Desktop users can use hover/focus controls; touch users can tap an item and use the mobile action sheet. Drag/drop shows a before/after insertion indicator so cross-section moves are clear. These card edits are saved locally as cards-only customizations and do not alter the underlying prayer guide or `/pray/custom` flow.
 
 Guide-level Preview the flow edits are different from card-only customizations. When a guide has flow edits, the Guide Cards generator starts from the resolved edited guide flow, and then card-specific customizations can still be layered on top for printing only.
 

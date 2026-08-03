@@ -570,12 +570,32 @@ export function CardSetEditor() {
               onChange={(event) => handleCardCountChange(Number(event.target.value))}
               className="interactive-field mt-2 w-full rounded-md border border-blue-900/20 px-3 py-3 text-base"
             />
-            <p className="mt-3 text-sm leading-6 text-slate-700">
-              This controls how many cards are generated. Use your print dialog&apos;s Copies
-              setting to print more sets. Blank slots stay invisible so front and back alignment is
-              preserved.
-            </p>
-          </div>
+          <p className="mt-3 text-sm leading-6 text-slate-700">
+            This controls how many cards are generated. Use your print dialog&apos;s Copies
+            setting to print more sets. Blank slots stay invisible so front and back alignment is
+            preserved.
+          </p>
+        </div>
+
+          <label className="flex items-start gap-3 rounded-md border border-blue-900/10 bg-white px-3 py-3 text-sm text-slate-700 md:col-span-2">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4"
+              checked={layoutOptions.includeScriptureReadings}
+              onChange={(event) =>
+                updateLayoutOptions({ includeScriptureReadings: event.target.checked })
+              }
+            />
+            <span>
+              <span className="block font-semibold text-blue-900">
+                Include Scripture readings
+              </span>
+              <span className="mt-1 block leading-6 text-slate-700">
+                Off by default for compact cards. When enabled, cards include the RSV2CE readings
+                and the required Scripture notice prints at the front.
+              </span>
+            </span>
+          </label>
 
           <div>
             <label className="block text-sm font-semibold text-blue-900" htmlFor="card-size">

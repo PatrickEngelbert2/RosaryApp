@@ -557,6 +557,30 @@ describe("RSV2CE mystery readings", () => {
     expect(getScriptureReadingControlLabel(getNextScriptureReadingExpanded(false))).toBe("Hide Scripture");
     expect(getScriptureReadingControlLabel(getNextScriptureReadingExpanded(true))).toBe("Show Scripture");
   });
+
+  it("renders Scripture as flowing text with inline verse numbers and gaps for skipped verses", () => {
+    const annunciation = mysteriesById.annunciation.reading!;
+    const visitation = mysteriesById.visitation.reading!;
+    const annunciationMarkup = renderToStaticMarkup(createElement(ScriptureReadingBlock, { reading: annunciation }));
+    const visitationMarkup = renderToStaticMarkup(createElement(ScriptureReadingBlock, { reading: visitation }));
+    const largeTextMarkup = renderToStaticMarkup(
+      createElement(ScriptureReadingBlock, { reading: annunciation, largeText: true }),
+    );
+    const passageMarkup = annunciationMarkup.match(/<p data-scripture-passage="true"[^>]*>(.*?)<\/p>/)?.[1];
+
+    expect(passageMarkup).toBeTruthy();
+    expect(passageMarkup).not.toContain("<p");
+    expect(annunciationMarkup).not.toContain("grid-cols-[2rem_1fr]");
+    expect((passageMarkup?.match(/<sup/g) ?? []).length).toBe(annunciation.verses.length);
+    expect(passageMarkup).toContain('data-verse-number="30"');
+    expect(passageMarkup).toContain('data-verse-gap="true"');
+    expect(passageMarkup).toMatch(/data-verse-gap="true"[^>]*>…<\/span><sup[^>]*data-verse-number="38"/);
+    expect(visitationMarkup).not.toContain('data-verse-gap="true"');
+    expect(largeTextMarkup).toContain("text-xl leading-9");
+    for (const verse of annunciation.verses) {
+      expect(passageMarkup).toContain(verse.text);
+    }
+  });
 });
 
 describe("prayer language resolution", () => {

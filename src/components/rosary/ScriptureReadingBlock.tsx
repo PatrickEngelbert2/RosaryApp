@@ -17,6 +17,17 @@ export function getScriptureReadingControlLabel(isExpanded: boolean) {
   return isExpanded ? "Hide Scripture" : "Show Scripture";
 }
 
+function areVersesConsecutive(previousVerse: string, currentVerse: string) {
+  const previousNumber = Number.parseInt(previousVerse, 10);
+  const currentNumber = Number.parseInt(currentVerse, 10);
+
+  return (
+    Number.isFinite(previousNumber) &&
+    Number.isFinite(currentNumber) &&
+    currentNumber === previousNumber + 1
+  );
+}
+
 export function ScriptureReadingBlock({
   reading,
   largeText = false,
@@ -55,23 +66,45 @@ export function ScriptureReadingBlock({
         ].join(" ")}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className={compact ? "space-y-1" : "space-y-2"}>
-            {reading.verses.map((verse) => (
-              <p
-                key={`${reading.mysteryId}-${verse.verse}`}
-                className={[
-                  "grid grid-cols-[2rem_1fr] gap-2 text-slate-800",
-                  largeText ? "text-xl leading-9" : "text-base leading-7",
-                  compact ? "text-sm leading-6" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                <span className="font-semibold text-gold-500">{verse.verse}</span>
-                <span>{verse.text}</span>
-              </p>
-            ))}
-          </div>
+          <p
+            data-scripture-passage
+            className={[
+              "text-slate-800",
+              largeText ? "text-xl leading-9" : "text-base leading-7",
+              compact ? "text-sm leading-6" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            {reading.verses.map((verse, index) => {
+              const previousVerse = reading.verses[index - 1];
+              const hasVerseGap = previousVerse
+                ? !areVersesConsecutive(previousVerse.verse, verse.verse)
+                : false;
+
+              return (
+                <span key={`${reading.mysteryId}-${verse.verse}`}>
+                  {index > 0 && !hasVerseGap ? " " : null}
+                  {hasVerseGap ? (
+                    <span
+                      aria-hidden="true"
+                      data-verse-gap="true"
+                      className="mx-2 inline-block text-slate-400"
+                    >
+                      …
+                    </span>
+                  ) : null}
+                  <sup
+                    data-verse-number={verse.verse}
+                    className="mr-1 text-[0.7em] font-bold leading-none text-gold-500"
+                  >
+                    {verse.verse}
+                  </sup>
+                  {verse.text}
+                </span>
+              );
+            })}
+          </p>
         </div>
       </div>
     </div>

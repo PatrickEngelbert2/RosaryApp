@@ -8,6 +8,11 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Added a built-in Today's Rosary default pray path that opens without requiring a saved guide.
+- Updated homepage Pray Now, Pray now, and Start Praying links to open Today's Rosary automatically.
+- Updated navigation and footer Pray links to open Today's Rosary automatically.
+- Updated beginner prayer links to open Today's Rosary step-by-step.
+- Today's Rosary uses today's mysteries, grouped repeated prayers, Hail Holy Queen, and the Rosary Closing Prayer while excluding leader notes, saint invocations, Memorare, and St. Michael by default.
 - Corrected the interactive Rosary map bead structure so the opening strand includes the second large bead before the centerpiece and clearly leads into the decade loop.
 - Moved the centerpiece into the bottom loop junction and removed the extra large bead that made the Rosary map show too many large beads.
 - Updated the main loop so each of the five decades visibly shows exactly ten Hail Mary beads, for fifty total decade beads.

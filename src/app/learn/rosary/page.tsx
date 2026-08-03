@@ -9,6 +9,7 @@ import {
 import { InteractiveRosaryMap } from "@/components/learn/InteractiveRosaryMap";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { todaysRosaryStepHref } from "@/lib/rosary/todaysRosaryRoutes";
 
 export const metadata: Metadata = {
   title: "What is the Rosary?",
@@ -33,7 +34,7 @@ export default function BeginnerRosaryPage() {
           {beginnerPageIntro.body}
         </p>
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <Button href="/pray/custom">Pray with guidance</Button>
+          <Button href={todaysRosaryStepHref}>Pray with guidance</Button>
           <Button href="/builder" variant="secondary">
             Build a simple guide
           </Button>

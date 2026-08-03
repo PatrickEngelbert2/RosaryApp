@@ -14,6 +14,8 @@ import {
   getRosaryMapPartById,
   rosaryMapParts,
 } from "@/content/rosary-map";
+import { createTodaysRosaryConfig } from "@/lib/rosary/todaysRosary";
+import { todaysRosaryReadHref, todaysRosaryStepHref } from "@/lib/rosary/todaysRosaryRoutes";
 import {
   centerpiecePoint,
   crucifixHitBox,
@@ -150,7 +152,7 @@ const knownStaticRoutes = new Set([
 ]);
 
 function routeWithoutHash(href: string): string {
-  return href.split("#")[0] || "#";
+  return href.split(/[?#]/)[0] || "#";
 }
 
 function isKnownRouteOrPageAnchor(href: string): boolean {
@@ -173,11 +175,17 @@ describe("beginner Rosary onboarding content", () => {
     expect(beginnerHomeSection.ctas.every((cta) => isKnownRouteOrPageAnchor(cta.href))).toBe(true);
     expect(beginnerHomeSection.ctas.some((cta) => cta.href === "/learn/rosary#parts")).toBe(true);
     expect(beginnerHomeSection.ctas.some((cta) => /bead-map|interactive/i.test(cta.href))).toBe(false);
+    expect(beginnerHomeSection.ctas.find((cta) => cta.label === "Pray your first Rosary")?.href).toBe(
+      todaysRosaryStepHref,
+    );
     expect(beginnerHomeSection.paths.map((path) => path.title)).toEqual([
       "I'm new",
       "I want to pray",
       "I'm leading a group",
     ]);
+    expect(beginnerHomeSection.paths.find((path) => path.title === "I want to pray")?.href).toBe(
+      todaysRosaryStepHref,
+    );
   });
 
   it("keeps the beginner page concise and covers required first-time reader topics", () => {
@@ -231,7 +239,7 @@ describe("beginner Rosary onboarding content", () => {
     ]);
     expect(beginnerStartLinks.every((link) => isKnownRouteOrPageAnchor(link.href))).toBe(true);
     expect(beginnerStartLinks.map((link) => link.href)).toEqual([
-      "/pray/custom",
+      todaysRosaryStepHref,
       "/builder",
       "#parts",
     ]);
@@ -288,6 +296,35 @@ describe("beginner Rosary onboarding content", () => {
     expect(decadeBeadGroups[decadeBeadGroups.length - 1].end).toBe(centerpiecePoint);
     expect(openingTransitionLargeBead.cy).toBeGreaterThan(centerpiecePoint.cy);
     expect(openingTransitionLargeBead.cy).toBeLessThan(openingHailMaryBeads[0].cy);
+  });
+
+  it("creates a built-in Today's Rosary guide without optional custom content", () => {
+    const date = new Date("2026-07-07T12:00:00-05:00");
+    const config = createTodaysRosaryConfig(date);
+    const flow = buildRosaryFlow(config);
+    const steps = createPrayerSteps(config, { repeatedPrayerMode: "group" });
+    const prayerIds = flow.flatMap((step) => (step.prayer ? [step.prayer.id] : []));
+
+    expect(todaysRosaryReadHref).toBe("/pray/custom?guide=today");
+    expect(todaysRosaryStepHref).toBe("/pray/custom?guide=today&mode=step");
+    expect(config.id).toBe("builtin-todays-rosary-2026-07-07");
+    expect(config.name).toBe("Today's Rosary");
+    expect(config.mysterySetMode).toBe("today");
+    expect(config.selectedMysterySetId).toBe("sorrowful");
+    expect(config.preferences.showRepeatedPrayersIndividually).toBe(false);
+    expect(config.preferences.showLeaderNotes).toBe(false);
+    expect(config.saintInvocations.enabled).toBe(false);
+    expect(config.customGuidance).toEqual([]);
+    expect(config.selectedClosingPrayerIds).toEqual(["hail-holy-queen", "closing-prayer"]);
+    expect(prayerIds).toContain("hail-holy-queen");
+    expect(prayerIds).toContain("closing-prayer");
+    expect(prayerIds).not.toContain("memorare");
+    expect(prayerIds).not.toContain("st-michael-prayer");
+    expect(flow.some((step) => step.leaderOnly)).toBe(false);
+    expect(flow.some((step) => step.id === "saint-invocations")).toBe(false);
+    expect(steps.some((step) => step.type === "repeated-prayer" && step.repeatCount === 10)).toBe(true);
+    expect(steps.some((step) => step.prayerId === "hail-holy-queen")).toBe(true);
+    expect(steps.some((step) => step.prayerId === "closing-prayer")).toBe(true);
   });
 });
 

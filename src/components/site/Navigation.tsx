@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { todaysRosaryReadHref } from "@/lib/rosary/todaysRosaryRoutes";
 
 const navItems = [
-  { href: "/pray/custom", label: "Pray" },
+  { href: todaysRosaryReadHref, label: "Pray" },
   { href: "/builder", label: "Build a Guide" },
   { href: "/cards", label: "Guide Cards" },
   { href: "/lead", label: "Lead a Walk" },

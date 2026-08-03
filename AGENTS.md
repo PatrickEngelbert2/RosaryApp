@@ -37,6 +37,7 @@ This is Walk the Rosary, a Catholic Rosary website for helping people pray the R
 - Do not hardcode long prayer flows directly into page components.
 - Prefer small helper functions under `src/lib/rosary` for transforming structured content into display flows.
 - Keep Custom Pray scroll/read mode and step-by-step prayer mode built from the same structured rosary flow; do not duplicate long prayer sequencing logic by hand.
+- Keep the built-in Today's Rosary pray path simple and standard. It should use today's mysteries, grouped repeated prayers, Hail Holy Queen, and the Rosary Closing Prayer without leader notes, saint invocations, Memorare, St. Michael, custom guidance, or saved-guide mutation unless explicitly requested.
 - Preserve logical step identity for step-by-step prayer progress, especially when switching between counted and grouped repeated-prayer pacing.
 - Keep Custom Builder Preview the flow edits as guide-level `guideFlowEdits` that layer over generated flow. Do not store or apply these edits through Guide Card-only customization storage.
 - Keep Custom Builder Preview drag/drop wired to guide-level `guideFlowEdits.itemOrder`. Keep it separate from Guide Card preview drag/drop, which is card-only customization storage.

@@ -1,3 +1,5 @@
+import { todaysRosaryStepHref } from "@/lib/rosary/todaysRosaryRoutes";
+
 export const beginnerRosaryRoute = "/learn/rosary";
 
 export const beginnerHomeSection = {
@@ -12,7 +14,7 @@ export const beginnerHomeSection = {
     },
     {
       label: "Pray your first Rosary",
-      href: "/pray/custom",
+      href: todaysRosaryStepHref,
       variant: "secondary",
     },
     {
@@ -30,7 +32,7 @@ export const beginnerHomeSection = {
     {
       title: "I want to pray",
       body: "Open a simple prayer path and let the app show you what comes next.",
-      href: "/pray/custom",
+      href: todaysRosaryStepHref,
     },
     {
       title: "I'm leading a group",
@@ -182,7 +184,7 @@ export const beginnerStartLinks = [
   {
     title: "Pray with guidance",
     body: "Use a simple guide and let the app show you what comes next.",
-    href: "/pray/custom",
+    href: todaysRosaryStepHref,
   },
   {
     title: "Build a simple guide",

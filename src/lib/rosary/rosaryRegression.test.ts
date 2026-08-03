@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   beginnerFaqs,
   beginnerHomeSection,
@@ -71,6 +73,11 @@ import {
   getRelevantGuidePrayerOptions,
 } from "@/lib/rosary/generateGuideCards";
 import { Rsv2ceCopyrightNotice } from "@/components/common/Rsv2ceCopyrightNotice";
+import {
+  getNextScriptureReadingExpanded,
+  getScriptureReadingControlLabel,
+  ScriptureReadingBlock,
+} from "@/components/rosary/ScriptureReadingBlock";
 import {
   deleteGuideFlowItem,
   moveGuideFlowItem,
@@ -527,6 +534,28 @@ describe("RSV2CE mystery readings", () => {
     expect(notice.props["aria-label"]).toBe(rsv2ceCopyrightNotice);
     expect(link?.props.href).toBe(ignatiusRsv2ceUrl);
     expect(link?.props.children).toBe("Ignatius Edition");
+  });
+
+  it("collapses Scripture readings by default and toggles the disclosure state", () => {
+    const reading = mysteriesById["agony-in-garden"].reading!;
+    const markup = renderToStaticMarkup(createElement(ScriptureReadingBlock, { reading }));
+    const controlsId = markup.match(/aria-controls="([^"]+)"/)?.[1];
+
+    expect(markup).toContain("Luke 22:41-44");
+    expect(markup).toContain("RSV2CE");
+    expect(controlsId).toBeTruthy();
+    expect(markup).toContain(`id="${controlsId}"`);
+    expect(markup).toContain("aria-expanded=\"false\"");
+    expect(markup).toContain("aria-hidden=\"true\"");
+    expect(markup).toContain("data-state=\"closed\"");
+    expect(markup).toContain("Show Scripture");
+    expect(markup).not.toContain("Hide Scripture");
+    expect(markup).toContain("cursor-pointer");
+    expect(markup).toContain("focus-visible:ring-2");
+    expect(markup).toContain("motion-reduce:transition-none");
+    expect(markup).toContain(reading.verses[0].text);
+    expect(getScriptureReadingControlLabel(getNextScriptureReadingExpanded(false))).toBe("Hide Scripture");
+    expect(getScriptureReadingControlLabel(getNextScriptureReadingExpanded(true))).toBe("Show Scripture");
   });
 });
 

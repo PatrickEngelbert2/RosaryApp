@@ -16,7 +16,7 @@ import {
   saveStepPrayerModePreference,
   saveStepPrayerProgress,
 } from "@/lib/rosary/storage";
-import { isBuiltInTodaysRosaryConfig } from "@/lib/rosary/todaysRosary";
+import { isBuiltInMysterySetRosaryConfig } from "@/lib/rosary/todaysRosary";
 import type { PrayerStep, RepeatedPrayerStepMode, UserRosaryConfig } from "@/lib/rosary/types";
 
 type StepByStepPrayerModeProps = {
@@ -32,7 +32,7 @@ export function StepByStepPrayerMode({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hasLoadedProgress, setHasLoadedProgress] = useState(false);
   const [isConfirmingRestart, setIsConfirmingRestart] = useState(false);
-  const isBuiltInTodaysRosary = isBuiltInTodaysRosaryConfig(config);
+  const isBuiltInRosary = isBuiltInMysterySetRosaryConfig(config);
   const steps = useMemo(
     () => createPrayerSteps(config, { repeatedPrayerMode, includeLeaderNotes: showLeaderNotes }),
     [config, repeatedPrayerMode, showLeaderNotes],
@@ -46,24 +46,24 @@ export function StepByStepPrayerMode({
   useEffect(() => {
     queueMicrotask(() => {
       setRepeatedPrayerMode(
-        isBuiltInTodaysRosary ? "group" : getStepPrayerModePreference(),
+        isBuiltInRosary ? "group" : getStepPrayerModePreference(),
       );
       setCurrentIndex(getStepPrayerProgress(config.id));
       setHasLoadedProgress(true);
     });
-  }, [config.id, isBuiltInTodaysRosary]);
+  }, [config.id, isBuiltInRosary]);
 
   useEffect(() => {
     if (!hasLoadedProgress) {
       return;
     }
 
-    if (isBuiltInTodaysRosary) {
+    if (isBuiltInRosary) {
       return;
     }
 
     saveStepPrayerModePreference(repeatedPrayerMode);
-  }, [hasLoadedProgress, isBuiltInTodaysRosary, repeatedPrayerMode]);
+  }, [hasLoadedProgress, isBuiltInRosary, repeatedPrayerMode]);
 
   useEffect(() => {
     if (!hasLoadedProgress) {

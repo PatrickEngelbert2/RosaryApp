@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Rsv2ceCopyrightNotice } from "@/components/common/Rsv2ceCopyrightNotice";
 import { CollapsiblePrayer } from "@/components/rosary/CollapsiblePrayer";
@@ -23,15 +24,18 @@ import {
   setActiveRosaryConfig,
 } from "@/lib/rosary/storage";
 import {
-  createTodaysRosaryConfig,
-  isTodaysRosaryRequest,
+  createBuiltInMysterySetRosaryConfigs,
+  isBuiltInMysterySetRosaryConfig,
+  resolveInitialPrayConfig,
 } from "@/lib/rosary/todaysRosary";
 import type { RenderedRosaryStep, UserRosaryConfig } from "@/lib/rosary/types";
 
 type PrayerViewMode = "scroll" | "step";
 
 export function PrayRosaryClient() {
-  const todaysRosaryConfig = useMemo(() => createTodaysRosaryConfig(), []);
+  const searchParams = useSearchParams();
+  const builtInConfigs = useMemo(() => createBuiltInMysterySetRosaryConfigs(), []);
+  const todaysRosaryConfig = builtInConfigs[0];
   const [configs, setConfigs] = useState<UserRosaryConfig[]>([]);
   const [selectedConfigId, setSelectedConfigId] = useState(todaysRosaryConfig.id);
   const [viewMode, setViewMode] = useState<PrayerViewMode>("scroll");
@@ -44,40 +48,32 @@ export function PrayRosaryClient() {
   useEffect(() => {
     queueMicrotask(() => {
       const savedConfigs = getSavedRosaryConfigs();
-      const params = new URLSearchParams(window.location.search);
-      const requestedGuide = params.get("guide");
+      const params = new URLSearchParams(searchParams.toString());
       setConfigs(savedConfigs);
-      const requestedSavedConfig =
-        requestedGuide && !isTodaysRosaryRequest(params)
-          ? savedConfigs.find((config) => config.id === requestedGuide)
-          : undefined;
-      const activeConfig = requestedSavedConfig ?? getActiveRosaryConfig() ?? savedConfigs[0];
-      const shouldUseTodaysRosary = isTodaysRosaryRequest(params) || !activeConfig;
-      const startingConfig = shouldUseTodaysRosary ? todaysRosaryConfig : activeConfig;
+      const startingConfig = resolveInitialPrayConfig({
+        params,
+        builtInConfigs,
+        savedConfigs,
+        activeConfig: getActiveRosaryConfig(),
+      });
 
       setSelectedConfigId(startingConfig.id);
       setLargeText(startingConfig.preferences.defaultLargeText);
       setShowLeaderNotes(startingConfig.preferences.showLeaderNotes);
       setShowRepeatedPrayers(startingConfig.preferences.showRepeatedPrayersIndividually);
 
-      if (params.get("mode") === "step") {
-        setViewMode("step");
-      }
-
-      if (params.get("mode") === "read") {
-        setViewMode("scroll");
-      }
+      setViewMode(params.get("mode") === "step" ? "step" : "scroll");
     });
-  }, [todaysRosaryConfig]);
+  }, [builtInConfigs, searchParams]);
 
   const selectedConfig = useMemo(() => {
     return (
-      (selectedConfigId === todaysRosaryConfig.id
-        ? todaysRosaryConfig
-        : configs.find((config) => config.id === selectedConfigId)) ??
+      builtInConfigs.find((config) => config.id === selectedConfigId) ??
+      configs.find((config) => config.id === selectedConfigId) ??
+      todaysRosaryConfig ??
       normalizeRosaryConfig(createDefaultUserConfigFromTemplate("standard-rosary"))
     );
-  }, [configs, selectedConfigId, todaysRosaryConfig]);
+  }, [builtInConfigs, configs, selectedConfigId, todaysRosaryConfig]);
 
   const flow = useMemo(() => buildRosaryFlow(selectedConfig), [selectedConfig]);
   const mysterySet = useMemo(() => getMysterySetForConfig(selectedConfig), [selectedConfig]);
@@ -100,8 +96,15 @@ export function PrayRosaryClient() {
     () => visibleFlow.some((step) => Boolean(step.mystery?.reading)),
     [visibleFlow],
   );
-  const modeLabel =
-    selectedConfig.mysterySetMode === "today" ? "Today's mysteries" : "Manually selected";
+  const isSelectedBuiltIn = isBuiltInMysterySetRosaryConfig(selectedConfig);
+  const isSelectedTodaysRosary = selectedConfig.id === todaysRosaryConfig.id;
+  const modeLabel = isSelectedTodaysRosary
+    ? "Today's mysteries"
+    : isSelectedBuiltIn
+      ? "Built-in mystery set"
+      : selectedConfig.mysterySetMode === "today"
+        ? "Today's mysteries"
+        : "Manually selected";
   const dateLabel = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
     month: "long",
@@ -113,13 +116,13 @@ export function PrayRosaryClient() {
     setSelectedConfigId(id);
     setExpandAll(false);
     setCollapseAll(false);
-    const config = id === todaysRosaryConfig.id
-      ? todaysRosaryConfig
-      : configs.find((item) => item.id === id);
+    const config =
+      builtInConfigs.find((item) => item.id === id) ?? configs.find((item) => item.id === id);
     if (config) {
-      if (config.id !== todaysRosaryConfig.id) {
+      if (!isBuiltInMysterySetRosaryConfig(config)) {
         setActiveRosaryConfig(config.id);
       }
+      updateGuideQueryParam(config.id);
       setLargeText(config.preferences.defaultLargeText);
       setShowLeaderNotes(config.preferences.showLeaderNotes);
       setShowRepeatedPrayers(config.preferences.showRepeatedPrayersIndividually);
@@ -163,6 +166,11 @@ export function PrayRosaryClient() {
     setExpandAll(false);
   }
 
+  function selectViewMode(mode: PrayerViewMode) {
+    setViewMode(mode);
+    updatePrayerViewModeQueryParam(mode);
+  }
+
   return (
     <div className="space-y-4">
       <Card className="p-4">
@@ -174,14 +182,14 @@ export function PrayRosaryClient() {
             </h2>
             <p className="mt-1 text-sm leading-6 text-slate-700">
               <strong>{mysterySet.title}</strong> - {modeLabel}
-              {selectedConfig.mysterySetMode === "today" ? ` - ${dateLabel}` : ""}
+              {isSelectedTodaysRosary ? ` - ${dateLabel}` : ""}
             </p>
           </div>
           <div className="rounded-lg bg-cream-50 p-1" role="group" aria-label="Prayer view mode">
             <div className="grid grid-cols-2 gap-1">
               <button
                 type="button"
-                onClick={() => setViewMode("scroll")}
+                onClick={() => selectViewMode("scroll")}
                 className={`step-prayer-mode-button ${
                   viewMode === "scroll"
                     ? "step-prayer-mode-button-active"
@@ -192,7 +200,7 @@ export function PrayRosaryClient() {
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode("step")}
+                onClick={() => selectViewMode("step")}
                 className={`step-prayer-mode-button ${
                   viewMode === "step"
                     ? "step-prayer-mode-button-active"
@@ -205,7 +213,7 @@ export function PrayRosaryClient() {
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-blue-900" htmlFor="saved-rosary">
-              Saved guide
+              Rosary guide
             </label>
             <select
               id="saved-rosary"
@@ -213,16 +221,26 @@ export function PrayRosaryClient() {
               onChange={(event) => selectConfig(event.target.value)}
               className="interactive-field mt-2 w-full rounded-md border border-blue-900/20 bg-white px-3 py-2.5 text-base"
             >
-              <option value={todaysRosaryConfig.id}>Today&apos;s Rosary - built in</option>
-              {configs.map((config) => (
-                <option key={config.id} value={config.id}>
-                  {config.name}
-                </option>
-              ))}
+              <optgroup label="Built-in Rosaries">
+                {builtInConfigs.map((config) => (
+                  <option key={config.id} value={config.id}>
+                    {config.name}
+                  </option>
+                ))}
+              </optgroup>
+              {configs.length > 0 ? (
+                <optgroup label="Saved guides">
+                  {configs.map((config) => (
+                    <option key={config.id} value={config.id}>
+                      {config.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
             </select>
             {configs.length === 0 ? (
               <p className="mt-3 text-sm leading-6 text-slate-700">
-                No saved Rosary styles yet. Today&apos;s Rosary is ready now, or you can{" "}
+                No saved Rosary styles yet. All four built-in mystery sets are ready now, or you can{" "}
                 <Link className="interactive-link font-semibold text-blue-900 underline" href="/builder">
                   build your own
                 </Link>
@@ -310,6 +328,7 @@ export function PrayRosaryClient() {
       {viewMode === "step" ? (
         <>
           <StepByStepPrayerMode
+            key={selectedConfig.id}
             config={selectedConfig}
             showLeaderNotes={showLeaderNotes}
           />
@@ -335,6 +354,19 @@ export function PrayRosaryClient() {
       )}
     </div>
   );
+}
+
+function updateGuideQueryParam(guideId: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("guide", guideId);
+  url.searchParams.delete("default");
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
+function updatePrayerViewModeQueryParam(mode: PrayerViewMode) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("mode", mode === "step" ? "step" : "read");
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
 function PrayerFlowStep({

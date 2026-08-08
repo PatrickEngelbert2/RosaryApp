@@ -25,7 +25,12 @@ import {
   getRosaryMapPartById,
   rosaryMapParts,
 } from "@/content/rosary-map";
-import { createTodaysRosaryConfig } from "@/lib/rosary/todaysRosary";
+import {
+  builtInMysterySetGuideIds,
+  createBuiltInMysterySetRosaryConfigs,
+  isBuiltInMysterySetRosaryConfig,
+  resolveInitialPrayConfig,
+} from "@/lib/rosary/todaysRosary";
 import { todaysRosaryReadHref, todaysRosaryStepHref } from "@/lib/rosary/todaysRosaryRoutes";
 import {
   centerpiecePoint,
@@ -316,33 +321,85 @@ describe("beginner Rosary onboarding content", () => {
     expect(openingTransitionLargeBead.cy).toBeLessThan(openingHailMaryBeads[0].cy);
   });
 
-  it("creates a built-in Today's Rosary guide without optional custom content", () => {
+  it("creates exactly four built-in mystery-set Rosaries and labels today's set without a duplicate", () => {
     const date = new Date("2026-07-07T12:00:00-05:00");
-    const config = createTodaysRosaryConfig(date);
-    const flow = buildRosaryFlow(config);
-    const steps = createPrayerSteps(config, { repeatedPrayerMode: "group" });
-    const prayerIds = flow.flatMap((step) => (step.prayer ? [step.prayer.id] : []));
+    const configs = createBuiltInMysterySetRosaryConfigs(date);
 
     expect(todaysRosaryReadHref).toBe("/pray/custom?guide=today");
     expect(todaysRosaryStepHref).toBe("/pray/custom?guide=today&mode=step");
-    expect(config.id).toBe("builtin-todays-rosary-2026-07-07");
-    expect(config.name).toBe("Today's Rosary");
-    expect(config.mysterySetMode).toBe("today");
-    expect(config.selectedMysterySetId).toBe("sorrowful");
-    expect(config.preferences.showRepeatedPrayersIndividually).toBe(false);
-    expect(config.preferences.showLeaderNotes).toBe(false);
-    expect(config.saintInvocations.enabled).toBe(false);
-    expect(config.customGuidance).toEqual([]);
-    expect(config.selectedClosingPrayerIds).toEqual(["hail-holy-queen", "closing-prayer"]);
-    expect(prayerIds).toContain("hail-holy-queen");
-    expect(prayerIds).toContain("closing-prayer");
-    expect(prayerIds).not.toContain("memorare");
-    expect(prayerIds).not.toContain("st-michael-prayer");
-    expect(flow.some((step) => step.leaderOnly)).toBe(false);
-    expect(flow.some((step) => step.id === "saint-invocations")).toBe(false);
-    expect(steps.some((step) => step.type === "repeated-prayer" && step.repeatCount === 10)).toBe(true);
-    expect(steps.some((step) => step.prayerId === "hail-holy-queen")).toBe(true);
-    expect(steps.some((step) => step.prayerId === "closing-prayer")).toBe(true);
+    expect(configs).toHaveLength(4);
+    expect(configs.map((config) => config.id)).toEqual([
+      "builtin-sorrowful",
+      "builtin-joyful",
+      "builtin-luminous",
+      "builtin-glorious",
+    ]);
+    expect(new Set(configs.map((config) => config.id)).size).toBe(4);
+    expect(configs[0].name).toBe("Today’s Rosary — Sorrowful Mysteries");
+    expect(configs.map((config) => config.name)).not.toContain("Sorrowful Mysteries");
+    expect(configs.map((config) => config.selectedMysterySetId).sort()).toEqual([
+      "glorious",
+      "joyful",
+      "luminous",
+      "sorrowful",
+    ]);
+    expect(configs.every(isBuiltInMysterySetRosaryConfig)).toBe(true);
+  });
+
+  it("keeps the standard built-in prayer configuration for every mystery set", () => {
+    const configs = createBuiltInMysterySetRosaryConfigs(new Date("2026-07-07T12:00:00-05:00"));
+
+    for (const config of configs) {
+      const flow = buildRosaryFlow(config);
+      const steps = createPrayerSteps(config, { repeatedPrayerMode: "group" });
+      const prayerIds = flow.flatMap((step) => (step.prayer ? [step.prayer.id] : []));
+
+      expect(config.id).toBe(builtInMysterySetGuideIds[config.selectedMysterySetId]);
+      expect(config.mysterySetMode).toBe("manual");
+      expect(config.preferences.showRepeatedPrayersIndividually).toBe(false);
+      expect(config.preferences.showLeaderNotes).toBe(false);
+      expect(config.preferences.includeScriptureReadings).toBe(true);
+      expect(config.saintInvocations.enabled).toBe(false);
+      expect(config.customGuidance).toEqual([]);
+      expect(config.selectedClosingPrayerIds).toEqual(["hail-holy-queen", "closing-prayer"]);
+      expect(prayerIds).toContain("hail-holy-queen");
+      expect(prayerIds).toContain("closing-prayer");
+      expect(prayerIds).not.toContain("memorare");
+      expect(prayerIds).not.toContain("st-michael-prayer");
+      expect(flow.some((step) => step.leaderOnly)).toBe(false);
+      expect(flow.some((step) => step.id === "saint-invocations")).toBe(false);
+      expect(steps.some((step) => step.type === "repeated-prayer" && step.repeatCount === 10)).toBe(true);
+    }
+  });
+
+  it("resolves default, direct built-in, and saved-guide Pray requests without collisions", () => {
+    const configs = createBuiltInMysterySetRosaryConfigs(new Date("2026-07-07T12:00:00-05:00"));
+    const savedGuide = createTestGuide({ id: "saved-parish-guide", name: "Saved Parish Guide" });
+    const defaultSelection = resolveInitialPrayConfig({
+      params: new URLSearchParams("guide=today&mode=step"),
+      builtInConfigs: configs,
+      savedConfigs: [savedGuide],
+      activeConfig: savedGuide,
+    });
+
+    expect(defaultSelection.id).toBe("builtin-sorrowful");
+    for (const config of configs) {
+      expect(
+        resolveInitialPrayConfig({
+          params: new URLSearchParams(`guide=${config.id}`),
+          builtInConfigs: configs,
+          savedConfigs: [savedGuide],
+          activeConfig: savedGuide,
+        }).id,
+      ).toBe(config.id);
+    }
+    expect(
+      resolveInitialPrayConfig({
+        params: new URLSearchParams("guide=saved-parish-guide"),
+        builtInConfigs: configs,
+        savedConfigs: [savedGuide],
+      }),
+    ).toBe(savedGuide);
   });
 });
 
@@ -417,7 +474,7 @@ describe("RSV2CE mystery readings", () => {
   });
 
   it("includes readings in Today's Rosary while preserving the simple default prayer shape", () => {
-    const config = createTodaysRosaryConfig();
+    const config = createBuiltInMysterySetRosaryConfigs()[0];
     const flow = buildRosaryFlow(config);
     const mysterySteps = flow.filter((step) => step.mystery);
     const expectedReferences = mysterySets

@@ -8,7 +8,7 @@ Current Vercel deployment: [walktherosary.vercel.app](https://walktherosary.verc
 
 ## Core Features
 
-- Pray Today's Rosary immediately from the website without building or saving a guide first.
+- Pray any of the four built-in mystery-set Rosaries without building or saving a guide first; today’s traditional set is selected and labeled automatically.
 - Learn what the Rosary is through a beginner-friendly "New to the Rosary?" path.
 - Explore a simplified interactive Rosary map that explains the crucifix, beads, mysteries, closing prayers, and optional saint invocations.
 - Create a saved guide quickly with the Quick Builder wizard.
@@ -83,8 +83,9 @@ $env:NO_OPEN="1"; npm start
 - `/learn/rosary` - Beginner-friendly explanation of the Rosary, including the interactive Rosary map
 - `/builder` - Build and save a Rosary guide with the Quick Builder or Custom Builder
 - `/pray` - Static default Rosary flow
-- `/pray/custom?guide=today` - Pray the built-in Today's Rosary
-- `/pray/custom` - Pray Today's Rosary or choose a saved custom Rosary
+- `/pray/custom?guide=today` - Pray today’s automatically resolved built-in mystery set
+- `/pray/custom?guide=builtin-joyful` - Directly open a stable built-in mystery-set Rosary (`joyful`, `luminous`, `sorrowful`, or `glorious`)
+- `/pray/custom` - Choose among four built-in mystery sets or a saved custom Rosary
 - `/cards` - Build printable guide cards
 - `/cards/print` - Print or save front/back guide cards
 - `/lead` - Practical guidance for leading a walk
@@ -143,11 +144,11 @@ The Build a Guide page also includes a Guide Backup section. Use it to download 
 
 ## Prayer Workflow
 
-The Custom Pray page at `/pray/custom` opens with a built-in Today's Rosary when no saved guide is requested. This default uses today's mysteries, grouped repeated prayers, Hail Holy Queen, and the Rosary Closing Prayer without leader notes, saint invocations, Memorare, or St. Michael. It is not saved to the browser unless the user explicitly creates or saves a guide.
+The Custom Pray page at `/pray/custom` offers four built-in Rosaries, one for each mystery set. The current day’s set is resolved with the traditional schedule, moved to the top, and labeled as Today’s Rosary. Default prayer links select it automatically, while stable IDs such as `builtin-joyful` allow any set to be opened directly. Every built-in uses grouped repeated prayers, Hail Holy Queen, and the Rosary Closing Prayer without leader notes, saint invocations, Memorare, or St. Michael. Built-ins are not added to saved-guide storage.
 
-Mystery announcement cards can include the RSV2CE Scripture reference and verse-numbered reading for each mystery. Today's Rosary includes these readings by default. Saved guides can turn mystery readings on or off from the Custom Builder.
+Mystery announcement cards can include the RSV2CE Scripture reference and verse-numbered reading for each mystery. All four built-in Rosaries include these readings by default. Saved guides can turn mystery readings on or off from the Custom Builder.
 
-The Custom Pray page also has two prayer views for Today's Rosary and saved guides:
+The Custom Pray page also has two prayer views for built-in Rosaries and saved guides:
 
 - Read guide: the original scroll-based prayer view with collapsible prayer text, large-text controls, repeated-prayer display controls, and optional leader notes.
 - Pray step by step: a focused prayer mode that shows one prayer, mystery announcement, instruction, leader note, pause, saint invocation, or closing action at a time.

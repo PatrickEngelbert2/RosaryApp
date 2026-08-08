@@ -1,3 +1,4 @@
+import { mysterySets } from "@/content/mysteries";
 import { getTodaysMysteries } from "@/lib/rosary/getTodaysMysteries";
 import {
   createDefaultUserConfigFromTemplate,
@@ -5,24 +6,75 @@ import {
   normalizeRosaryConfig,
 } from "@/lib/rosary/configUtils";
 import { todaysRosaryGuideParam } from "@/lib/rosary/todaysRosaryRoutes";
-import type { UserRosaryConfig } from "@/lib/rosary/types";
+import type { MysterySet, MysterySetId, UserRosaryConfig } from "@/lib/rosary/types";
 
-const todaysRosaryBuiltInIdPrefix = "builtin-todays-rosary-";
+export const builtInMysterySetGuideIds = {
+  joyful: "builtin-joyful",
+  luminous: "builtin-luminous",
+  sorrowful: "builtin-sorrowful",
+  glorious: "builtin-glorious",
+} as const satisfies Record<MysterySetId, string>;
 
-export function createTodaysRosaryConfig(date = new Date()): UserRosaryConfig {
-  const mysterySet = getTodaysMysteries(date);
-  const dateKey = formatLocalDateKey(date);
+const builtInMysterySetGuideIdSet = new Set<string>(Object.values(builtInMysterySetGuideIds));
+
+export function createBuiltInMysterySetRosaryConfigs(date = new Date()): UserRosaryConfig[] {
+  const todaysMysterySet = getTodaysMysteries(date);
+  const orderedMysterySets = [
+    todaysMysterySet,
+    ...mysterySets.filter((mysterySet) => mysterySet.id !== todaysMysterySet.id),
+  ];
+
+  return orderedMysterySets.map((mysterySet) =>
+    createBuiltInMysterySetRosaryConfig(mysterySet, mysterySet.id === todaysMysterySet.id, date),
+  );
+}
+
+export function isBuiltInMysterySetRosaryConfig(config: Pick<UserRosaryConfig, "id">): boolean {
+  return builtInMysterySetGuideIdSet.has(config.id);
+}
+
+export function resolveInitialPrayConfig({
+  params,
+  builtInConfigs,
+  savedConfigs,
+  activeConfig,
+}: {
+  params: URLSearchParams;
+  builtInConfigs: UserRosaryConfig[];
+  savedConfigs: UserRosaryConfig[];
+  activeConfig?: UserRosaryConfig;
+}): UserRosaryConfig {
+  const requestedGuide = params.get("guide") ?? params.get("default");
+  const requestedBuiltIn =
+    requestedGuide === todaysRosaryGuideParam
+      ? builtInConfigs[0]
+      : builtInConfigs.find((config) => config.id === requestedGuide);
+
+  if (requestedBuiltIn) {
+    return requestedBuiltIn;
+  }
+
+  const requestedSavedConfig = savedConfigs.find((config) => config.id === requestedGuide);
+
+  return requestedSavedConfig ?? activeConfig ?? savedConfigs[0] ?? builtInConfigs[0];
+}
+
+function createBuiltInMysterySetRosaryConfig(
+  mysterySet: MysterySet,
+  isTodaysMysterySet: boolean,
+  date: Date,
+): UserRosaryConfig {
   const now = date.toISOString();
   const baseConfig = createDefaultUserConfigFromTemplate("standard-rosary");
 
   return normalizeRosaryConfig({
     ...baseConfig,
-    id: `${todaysRosaryBuiltInIdPrefix}${dateKey}`,
-    name: "Today's Rosary",
+    id: builtInMysterySetGuideIds[mysterySet.id],
+    name: isTodaysMysterySet ? `Today’s Rosary — ${mysterySet.title}` : mysterySet.title,
     createdAt: now,
     updatedAt: now,
     selectedMysterySetId: mysterySet.id,
-    mysterySetMode: "today",
+    mysterySetMode: "manual",
     selectedClosingPrayerIds: defaultClosingPrayerIds,
     saintInvocations: {
       enabled: false,
@@ -42,23 +94,4 @@ export function createTodaysRosaryConfig(date = new Date()): UserRosaryConfig {
     prayerLanguageById: {},
     guideFlowEdits: undefined,
   });
-}
-
-export function isBuiltInTodaysRosaryConfig(config: Pick<UserRosaryConfig, "id">): boolean {
-  return config.id.startsWith(todaysRosaryBuiltInIdPrefix);
-}
-
-export function isTodaysRosaryRequest(params: URLSearchParams): boolean {
-  return (
-    params.get("guide") === todaysRosaryGuideParam ||
-    params.get("default") === todaysRosaryGuideParam
-  );
-}
-
-function formatLocalDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
 }

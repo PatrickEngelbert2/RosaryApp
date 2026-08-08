@@ -8,6 +8,7 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Changed
 
+- Replaced the single built-in Today’s Rosary choice with four stable built-in mystery-set Rosaries, dynamically labeling and selecting today’s set while keeping every set immediately available.
 - Changed expanded RSV2CE readings to a flowing Bible-style passage with inline superscript verse numbers and subtle separators where selected verses skip ahead.
 - Restored collapsed-by-default RSV2CE Scripture readings in prayer modes, keeping references visible and adding accessible Show Scripture and Hide Scripture controls with motion-aware transitions.
 - Added authorized RSV2CE Scripture readings for all twenty Rosary mysteries, preserving individual verse numbers and structured metadata.

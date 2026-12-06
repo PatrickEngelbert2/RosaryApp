@@ -6,6 +6,15 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ## Unreleased
 
+### Added
+
+- Added the Prayer Cards library and a digital holy card collection for St. Thérèse of Lisieux, with three verified historical prayers, three credited portraits, and short guides to the Little Way and intercession.
+- Added artwork selection, a large-text option, local preferences, complete prayer copying, and shareable links to individual card selections.
+
+### Security
+
+- Updated Next.js and audited existing dependencies before enabling responsive artwork delivery.
+
 ### Changed
 
 - Replaced the single built-in Today’s Rosary choice with four stable built-in mystery-set Rosaries, dynamically labeling and selecting today’s set while keeping every set immediately available.

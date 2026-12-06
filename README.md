@@ -8,6 +8,8 @@ Current Vercel deployment: [walktherosary.vercel.app](https://walktherosary.verc
 
 ## Core Features
 
+- Pray with the saints in the digital Prayer Cards library and share a specific prayer and portrait.
+
 - Pray any of the four built-in mystery-set Rosaries without building or saving a guide first; today’s traditional set is selected and labeled automatically.
 - Learn what the Rosary is through a beginner-friendly "New to the Rosary?" path.
 - Explore a simplified interactive Rosary map that explains the crucifix, beads, mysteries, closing prayers, and optional saint invocations.
@@ -90,6 +92,8 @@ $env:NO_OPEN="1"; npm start
 - `/cards/print` - Print or save front/back guide cards
 - `/lead` - Practical guidance for leading a walk
 - `/prayers` - Core Rosary prayers
+- `/prayer-cards` - Digital devotional Prayer Cards library
+- `/prayer-cards/st-therese-of-lisieux` - St. Thérèse’s prayers, artwork, and devotional background
 - `/mysteries` - Mystery sets
 - `/printables` - Printable resource metadata
 - `/resources` - Beginner-friendly Rosary resources
@@ -161,6 +165,18 @@ Repeated prayers can be handled two ways:
 - Group repeated prayers shows one step, such as `Hail Mary x 10`, and advances after the group. This is useful when someone has a rosary and only wants the site to keep them on track.
 
 Switching between these two pacing modes preserves the current logical prayer position where possible. For example, `Hail Mary 4 of 10` maps back to the grouped `Hail Mary x 10` step for that same decade instead of restarting the guide.
+
+## Devotional Prayer Cards
+
+Open the library at `/prayer-cards` and choose a collection. The card opens with a complete prayer. Artwork and text size are remembered per collection in this browser. Shared links include explicit `prayer`, `artwork`, and `text` selections and take precedence over browser preferences.
+
+To add a saint, Marian devotion, or standalone prayer, add a typed collection in `src/content/prayer-cards` and register it in `collections.ts`. Keep its slug and selection IDs stable, set existing artwork and prayer IDs as defaults, and choose a visual theme. The library and statically generated collection route use this registry. Keep source images in `public/prayer-cards` with their intrinsic dimensions, alternative text, and rights metadata.
+
+Verify reproduction rights and proofread all historical prayers against the original scan. The St. Thérèse prayers come from Rev. Edward F. Garesché, S.J., *A Novena to the Little Flower* (Diederich-Schaefer Co., 1925), public domain in the United States. The printed pages are 38–39 for the Traditional Prayer, 35 for the Prayer for the Love of God, and 14–17 for the Prayer for Spiritual Blessings. “My Novena Rose Prayer” and “Miraculous Invocation to St. Thérèse” remain potential additions pending verification of reuse rights for the versions published by the Society of the Little Flower.
+
+Artwork credits and modification disclosures appear with each card. Mehoffer’s 1929 portrait, photographed by Ablakok, is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1915 Project Gutenberg portrait is US public domain. Heavenly Roses is AI-generated devotional artwork supplied by Patrick Engelbert for Walk the Rosary. The original local files are retained, and Next.js delivers proportional, compressed variants. Artwork rights are independent of the application code, and any adaptation of the Mehoffer image must honor its ShareAlike terms.
+
+Prayer Cards are digital-first. The separate prayer and portrait records can support future double-sided holy cards with print attribution, multiple card sizes, and US Letter or A4 sheets. Rosary Guide Cards have their own editor, layout, and print workflow.
 
 ## Guide Card Workflow
 

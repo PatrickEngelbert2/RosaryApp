@@ -5,6 +5,11 @@ import { Card } from "@/components/ui/Card";
 const resources = [
   beginnerResourceLink,
   {
+    href: "/prayer-cards",
+    title: "Prayer Cards",
+    body: "Find devotional prayers and artwork for personal prayer, beginning with St. Thérèse of Lisieux.",
+  },
+  {
     title: "How to pray the Rosary",
     body: "Start slowly. It is fine to follow the words from the page, pause between prayers, and let the rhythm become familiar over time.",
   },
@@ -47,7 +52,7 @@ export default function ResourcesPage() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         {resources.map((resource) => (
-          "href" in resource ? (
+          "href" in resource && resource.href ? (
             <Link
               key={resource.title}
               href={resource.href}

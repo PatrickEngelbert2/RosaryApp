@@ -5,7 +5,7 @@ import styles from "@/components/prayer-cards/prayer-cards.module.css";
 import { prayerCardCollections } from "@/content/prayer-cards/collections";
 import { prayerCardHref } from "@/lib/prayer-cards/selection";
 
-const description = "Discover Catholic devotional prayers and sacred art for daily prayer, beginning with St. Thérèse of Lisieux, the Little Flower.";
+const description = "Discover Catholic prayers and sacred art from the Carmelite tradition, with St. Thérèse of Lisieux and St. John of the Cross.";
 
 export const metadata: Metadata = {
   title: "Prayer Cards",
@@ -27,19 +27,22 @@ export default function PrayerCardsPage() {
             return (
               <li key={collection.slug} className={styles.libraryEntry} data-theme={collection.theme}>
                 <div className={styles.libraryArt}>
-                  <PrayerCardArtwork artwork={artwork} sizes="(max-width: 639px) 148px, 240px" />
+                  <PrayerCardArtwork artwork={artwork} sizes="(max-width: 639px) 120px, (max-width: 767px) 152px, 184px" />
                 </div>
                 <div className={styles.libraryCopy}>
                   {collection.subtitle ? <p className={styles.kicker}>{collection.subtitle}</p> : null}
                   <h2>{collection.title}</h2>
                   <p>{collection.description}</p>
-                  <Link className={styles.primaryLink} href={prayerCardHref(collection.slug)}>
+                  <Link
+                    aria-label={`View prayer cards for ${collection.title}`}
+                    className={styles.primaryLink}
+                    href={prayerCardHref(collection.slug)}
+                  >
                     View prayer cards <span aria-hidden="true">→</span>
                   </Link>
                   <p className={styles.libraryCredit}>
                     {artwork.sources[0] ? <a href={artwork.sources[0].href}>{artwork.credit}</a> : artwork.credit}
                     {artwork.year ? `, ${artwork.year}` : ""} · {artwork.licenseUrl ? <a href={artwork.licenseUrl}>{artwork.license}</a> : artwork.license}.
-                    {" "}{artwork.modifications}
                   </p>
                 </div>
               </li>

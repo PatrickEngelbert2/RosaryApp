@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import PrayerCardsPage from "@/app/prayer-cards/page";
 import CollectionPage, { generateMetadata, generateStaticParams } from "@/app/prayer-cards/[slug]/page";
 import { getPrayerCardCollection, prayerCardCollections } from "@/content/prayer-cards/collections";
+import { stJohnOfTheCross } from "@/content/prayer-cards/st-john-of-the-cross";
 import { stTherese } from "@/content/prayer-cards/st-therese";
 import {
   formatDevotionalPrayer,
@@ -35,7 +36,23 @@ describe("Prayer Cards catalog", () => {
         expect(item.alt && item.credit && item.license && item.modifications).toBeTruthy();
         if (item.rights !== "ai-generated") expect(item.sources.length).toBeGreaterThan(0);
         if (item.rights === "cc-by-sa-4.0") expect(item.licenseUrl).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
+        if (item.rights === "cc0") expect(item.licenseUrl).toBe("https://creativecommons.org/publicdomain/zero/1.0/");
       }
+      for (const { source } of collection.prayers) {
+        expect(source.author && source.publication && source.publisher && source.printedPages && source.rightsNote).toBeTruthy();
+        expect(new URL(source.url).protocol).toBe("https:");
+      }
+    }
+  });
+
+  it("publishes St. John's two complete prayers with Lewis's translation credit", () => {
+    expect(stJohnOfTheCross.prayers.map(({ id, source, paragraphs }) => [id, source.printedPages, paragraphs.length])).toEqual([
+      ["prayer-of-the-enamoured-soul", "248–250", 5],
+      ["prayer-for-light-and-love", "185–186", 1],
+    ]);
+    for (const prayer of stJohnOfTheCross.prayers) {
+      expect(prayer.source).toMatchObject({ translator: "David Lewis", year: 1919, rights: "us-public-domain" });
+      expect(formatDevotionalPrayer(prayer)).toBe([prayer.title, ...prayer.paragraphs].join("\n\n"));
     }
   });
 
@@ -52,16 +69,30 @@ describe("Prayer Cards catalog", () => {
     }
   });
 
-  it("links the library to the statically generated collection and handles unknown slugs", async () => {
+  it("links the library to both collections and renders clean attribution links", async () => {
     const slug = stTherese.slug;
     const params = Promise.resolve({ slug });
     const library = renderToStaticMarkup(createElement(PrayerCardsPage));
     const collection = renderToStaticMarkup(await CollectionPage({ params }));
+    const johnParams = Promise.resolve({ slug: stJohnOfTheCross.slug });
+    const john = renderToStaticMarkup(await CollectionPage({ params: johnParams }));
+    expect(prayerCardCollections.map((card) => card.slug)).toEqual([stTherese.slug, stJohnOfTheCross.slug]);
     expect(library).toContain('href="/prayer-cards/st-therese-of-lisieux"');
     expect(generateStaticParams()).toContainEqual({ slug });
     expect(await generateMetadata({ params })).toMatchObject({ title: "St. Thérèse of Lisieux Prayer Cards" });
     expect(collection).toContain("Traditional Prayer to the Little Flower");
     expect(collection).toContain('aria-pressed="false"');
+    expect(library).toContain('href="/prayer-cards/st-john-of-the-cross"');
+    expect(generateStaticParams()).toContainEqual({ slug: stJohnOfTheCross.slug });
+    expect(await generateMetadata({ params: johnParams })).toMatchObject({ title: "St. John of the Cross Prayer Cards" });
+    expect(john).toContain("The Mystical Doctor");
+    expect(john).toContain("Prayer of the Enamoured Soul");
+    expect(john).toContain("Translated by David Lewis");
+    expect(john).toContain("Change artwork");
+    for (const markup of [library, collection, john]) {
+      expect(markup).not.toMatch(/Original JPEG retained|Web delivery uses|\[[^\]]+\]\(https?:\/\//);
+    }
+    expect(collection).toContain('<a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>');
     expect(getPrayerCardCollection("missing")).toBeUndefined();
     await expect(CollectionPage({ params: Promise.resolve({ slug: "missing" }) })).rejects.toThrow(/404/);
   });
@@ -76,14 +107,17 @@ describe("Prayer Card selections", () => {
   });
 
   it("keeps prayer and artwork changes independent and round-trips each shared selection", () => {
-    for (const prayer of stTherese.prayers) {
-      for (const artwork of stTherese.artwork) {
-        const selection = { prayerId: prayer.id, artworkId: artwork.id, largeText: true };
-        const url = new URL(prayerCardHref(stTherese.slug, selection), "https://example.test");
-        expect(resolvePrayerCardSelection(stTherese, url.searchParams, {
-          artworkId: "mehoffer-1929",
-          largeText: false,
-        })).toEqual(selection);
+    for (const collection of prayerCardCollections) {
+      for (const prayer of collection.prayers) {
+        for (const artwork of collection.artwork) {
+          const selection = { prayerId: prayer.id, artworkId: artwork.id, largeText: true };
+          const url = new URL(prayerCardHref(collection.slug, selection), "https://example.test");
+          expect(url.pathname).toBe(`/prayer-cards/${collection.slug}`);
+          expect(resolvePrayerCardSelection(collection, url.searchParams, {
+            artworkId: collection.defaultArtworkId,
+            largeText: false,
+          })).toEqual(selection);
+        }
       }
     }
   });
@@ -97,6 +131,10 @@ describe("Prayer Card selections", () => {
     savePrayerCardPreferences(storage, stTherese.slug, { artworkId: "heavenly-roses", largeText: true });
     expect(values.has(prayerCardPreferenceKey(stTherese.slug))).toBe(true);
     expect(readPrayerCardPreferences(storage, "other-collection")).toEqual({});
+    savePrayerCardPreferences(storage, stJohnOfTheCross.slug, { artworkId: "vision-la-fosse", largeText: false });
+    expect(resolvePrayerCardSelection(stJohnOfTheCross, undefined, readPrayerCardPreferences(storage, stJohnOfTheCross.slug))).toEqual({
+      prayerId: "prayer-of-the-enamoured-soul", artworkId: "vision-la-fosse", largeText: false,
+    });
     const preferences = readPrayerCardPreferences(storage, stTherese.slug);
     expect(resolvePrayerCardSelection(stTherese, new URLSearchParams("prayer=love-of-god"), preferences)).toEqual({
       prayerId: "love-of-god", artworkId: "heavenly-roses", largeText: true,

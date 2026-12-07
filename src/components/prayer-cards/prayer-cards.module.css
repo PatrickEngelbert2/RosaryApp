@@ -16,6 +16,19 @@
   --rose: #315477;
 }
 
+.shell[data-theme="carmelite"],
+.libraryEntry[data-theme="carmelite"] {
+  --paper: #fdf8eb;
+  --ink: #192c46;
+  --rose: #745036;
+  --blush: #eee2c9;
+  --gold: #ac884c;
+  --rule: #d6c5a2;
+  --art-paper: #202f47;
+  --art-caption: #f2d7a0;
+  --art-ornament: url("/prayer-cards/carmelite-star.svg");
+}
+
 .container {
   width: min(100%, 72rem);
   margin-inline: auto;
@@ -54,17 +67,17 @@
   border-radius: 6px;
   box-shadow: 0 10px 34px #50313712;
 }
-.libraryEntry { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
+.libraryEntry { grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr); }
 .libraryArt, .illustration {
-  background-color: var(--blush);
-  background-image: url("/prayer-cards/floral-corner.svg"), url("/prayer-cards/floral-corner.svg");
+  background-color: var(--art-paper, var(--blush));
+  background-image: var(--art-ornament, url("/prayer-cards/floral-corner.svg")), var(--art-ornament, url("/prayer-cards/floral-corner.svg"));
   background-position: left .7rem top .7rem, right .7rem bottom .7rem;
   background-size: 4rem;
   background-repeat: no-repeat;
 }
-.libraryArt { display: grid; place-items: center; padding: 2rem; border-radius: 5px 0 0 5px; }
+.libraryArt { display: grid; place-items: center; padding: 1rem; border-radius: 5px 0 0 5px; }
 .libraryArt img, .portrait img { border: 1px solid var(--gold); box-shadow: 0 6px 18px #472c3633; }
-.libraryArt img { width: min(100%, 15rem); }
+.libraryArt img { width: min(100%, 11.5rem); }
 .libraryCopy { align-self: center; padding: clamp(1rem, 5%, 2.75rem); }
 .libraryCopy h2 { margin: .35rem 0 .65rem; font-size: 2.45rem; }
 .libraryCopy > p:not(.kicker) { max-width: 55ch; line-height: 1.6; }
@@ -95,7 +108,9 @@
 .portrait { width: min(100%, 18.75rem); margin-inline: auto; }
 .portrait img { width: 100%; }
 .artActions { display: grid; justify-items: center; gap: .5rem; margin-top: .75rem; }
-.portraitCaption { font-family: var(--serif); font-size: 1.15rem; font-style: italic; color: var(--rose); }
+.portraitCaption { font-family: var(--serif); font-size: 1.15rem; font-style: italic; color: var(--art-caption, var(--rose)); }
+.illustration button:focus-visible { outline-color: var(--art-caption, var(--ink)); }
+.shell[data-theme="carmelite"] .gallery legend { color: var(--art-caption); }
 .reader {
   min-width: 0;
   border: 1px solid var(--rule);
@@ -188,6 +203,12 @@
 .education h2 { font-size: 1.7rem; margin-bottom: .45rem; }
 .education > p { margin-top: .85rem; font-size: .9rem; }
 
+@media (min-width: 768px) {
+  .libraryList { grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); }
+  .libraryEntry { grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); }
+  .libraryCopy h2 { font-size: 1.9rem; }
+}
+
 @media (max-width: 767px) {
   .libraryHeader h1, .collectionHeader h1 { font-size: 2.55rem; }
   .card { grid-template-columns: minmax(0, 1fr); }
@@ -200,13 +221,19 @@
 
 @media (max-width: 639px) {
   .libraryHeader h1, .collectionHeader h1 { font-size: 2.15rem; }
-  .libraryEntry { grid-template-columns: minmax(0, 1fr); }
-  .libraryArt { padding: 1rem; border-radius: 5px 5px 0 0; }
-  .libraryArt img { width: 148px; }
+  .libraryEntry { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); }
+  .libraryArt { padding: .5rem; }
+  .libraryArt img { width: 120px; }
   .libraryCopy h2, .prayerHeading h2 { font-size: 1.65rem; }
   .illustration { grid-template-columns: minmax(0, 125px) minmax(0, 1fr); padding: .7rem; }
   .reader { padding: .85rem; }
   .prayer { font-size: 1.13rem; }
   .largePrayer { font-size: 1.4rem; }
   .facts div + div { padding-inline-start: 0; border: 0; }
+}
+
+@media (max-width: 359px) {
+  .libraryEntry { grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); }
+  .libraryCopy { padding: .75rem; }
+  .libraryCopy h2 { font-size: 1.4rem; }
 }

@@ -61,7 +61,7 @@ const primaryLinks = [
   {
     href: "/prayer-cards",
     title: "Prayer Cards",
-    description: "Pray with the saints through traditional devotions and sacred art, beginning with the Little Flower.",
+    description: "Pray with the saints through traditional devotions and sacred art.",
     icon: "prayer",
   },
 ] satisfies ReadonlyArray<{

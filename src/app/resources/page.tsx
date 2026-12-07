@@ -7,7 +7,7 @@ const resources = [
   {
     href: "/prayer-cards",
     title: "Prayer Cards",
-    body: "Find devotional prayers and artwork for personal prayer, beginning with St. Thérèse of Lisieux.",
+    body: "Explore devotional prayers and sacred art with St. Thérèse of Lisieux and St. John of the Cross.",
   },
   {
     title: "How to pray the Rosary",

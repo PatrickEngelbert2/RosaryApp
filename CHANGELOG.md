@@ -8,6 +8,8 @@ This project is currently pre-1.0. Version dates use the local project timeline.
 
 ### Added
 
+- Added a small floral interaction to the Little Flower collection, with keyboard access and a reduced-motion design.
+
 - Added St. John of the Cross as the second Prayer Cards collection, with two prayers from David Lewis's 1919 edition, two historical artwork choices, and a midnight-blue Carmelite theme.
 
 - Added the Prayer Cards library and a digital holy card collection for St. Thérèse of Lisieux, with three verified historical prayers, three credited portraits, and short guides to the Little Way and intercession.

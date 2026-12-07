@@ -58,6 +58,12 @@ const primaryLinks = [
     description: "Find simple beginner-friendly help for praying and walking together.",
     icon: "resources",
   },
+  {
+    href: "/prayer-cards",
+    title: "Prayer Cards",
+    description: "Pray with the saints through traditional devotions and sacred art, beginning with the Little Flower.",
+    icon: "prayer",
+  },
 ] satisfies ReadonlyArray<{
   href: string;
   title: string;

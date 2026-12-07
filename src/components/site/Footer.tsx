@@ -10,6 +10,7 @@ export function Footer() {
     { href: "/cards", label: "Guide Cards" },
     { href: "/lead", label: "Lead a Walk" },
     { href: "/prayers", label: "Prayers" },
+    { href: "/prayer-cards", label: "Prayer Cards" },
     { href: "/resources", label: "Resources" },
   ];
 

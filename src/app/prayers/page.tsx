@@ -20,7 +20,7 @@ export default function PrayersPage() {
       <div className="grid gap-5">
         {prayers.map((prayer) => (
           <Card key={prayer.id}>
-            <h2 className="text-2xl font-semibold text-blue-900">{prayer.title}</h2>
+            <h2 id={prayer.id} className="text-2xl font-semibold text-blue-900">{prayer.title}</h2>
             <p className="mt-4 whitespace-pre-line text-xl leading-9 text-slate-800">
               {prayer.text}
             </p>

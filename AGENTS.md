@@ -65,6 +65,7 @@ This is Walk the Rosary, a Catholic Rosary website for helping people pray the R
 - Register collections under `src/content/prayer-cards` and reuse the shared collection route. Keep stable prayer and artwork IDs for shared URLs and per-collection browser preferences.
 - Verify prayer reuse rights and transcribe historical texts against the original scan. Preserve wording and punctuation, and record the publication, author, year, pages, and rights. Keep unverified prayers out of published collections.
 - Store original artwork locally with proportions, dimensions, credit, source, rights, and modification details. Keep artwork licensing separate from application code and honor ShareAlike when adapting licensed artwork.
+- Present credits and licenses as readable text and links. Keep technical delivery notes in source metadata or docs, and disclose substantive adaptations when required. Credit historical prayer translations separately from authorship.
 - Prioritize readable digital prayer and accessible controls. Keep artwork and prayer data independent so future double-sided holy cards can use the same content and carry appropriate attribution.
 
 ## Documentation Requirements

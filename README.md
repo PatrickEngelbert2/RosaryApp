@@ -94,6 +94,7 @@ $env:NO_OPEN="1"; npm start
 - `/prayers` - Core Rosary prayers
 - `/prayer-cards` - Digital devotional Prayer Cards library
 - `/prayer-cards/st-therese-of-lisieux` - St. Thérèse’s prayers, artwork, and devotional background
+- `/prayer-cards/st-john-of-the-cross` - St. John's prayers, historical artwork, and an introduction to the dark night
 - `/mysteries` - Mystery sets
 - `/printables` - Printable resource metadata
 - `/resources` - Beginner-friendly Rosary resources
@@ -168,13 +169,17 @@ Switching between these two pacing modes preserves the current logical prayer po
 
 ## Devotional Prayer Cards
 
+The library includes St. Thérèse of Lisieux and St. John of the Cross. The St. John collection uses a midnight-blue Carmelite theme and two interchangeable historical artworks.
+
 Open the library at `/prayer-cards` and choose a collection. The card opens with a complete prayer. Artwork and text size are remembered per collection in this browser. Shared links include explicit `prayer`, `artwork`, and `text` selections and take precedence over browser preferences.
 
 To add a saint, Marian devotion, or standalone prayer, add a typed collection in `src/content/prayer-cards` and register it in `collections.ts`. Keep its slug and selection IDs stable, set existing artwork and prayer IDs as defaults, and choose a visual theme. The library and statically generated collection route use this registry. Keep source images in `public/prayer-cards` with their intrinsic dimensions, alternative text, and rights metadata.
 
 Verify reproduction rights and proofread all historical prayers against the original scan. The St. Thérèse prayers come from Rev. Edward F. Garesché, S.J., *A Novena to the Little Flower* (Diederich-Schaefer Co., 1925), public domain in the United States. The printed pages are 38–39 for the Traditional Prayer, 35 for the Prayer for the Love of God, and 14–17 for the Prayer for Spiritual Blessings. “My Novena Rose Prayer” and “Miraculous Invocation to St. Thérèse” remain potential additions pending verification of reuse rights for the versions published by the Society of the Little Flower.
 
-Artwork credits and modification disclosures appear with each card. Mehoffer’s 1929 portrait, photographed by Ablakok, is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1915 Project Gutenberg portrait is US public domain. Heavenly Roses is AI-generated devotional artwork supplied by Patrick Engelbert for Walk the Rosary. The original local files are retained, and Next.js delivers proportional, compressed variants. Artwork rights are independent of the application code, and any adaptation of the Mehoffer image must honor its ShareAlike terms.
+St. John's *Prayer of the Enamoured Soul* (pp. 248–250) and *Prayer for Light and Love*, the complete prologue to *Spiritual Maxims* (pp. 185–186), use David Lewis's English translation in [the 1919 Thomas Baker edition](https://archive.org/details/johnofthecross00johnuoft). The edition is public domain in the United States.
+
+Artwork credits, source records, and rights links appear with each card. Technical delivery notes live in source metadata and documentation. Mehoffer’s 1929 portrait, photographed by Ablakok, is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The 1915 Project Gutenberg portrait is US public domain. Heavenly Roses is AI-generated devotional artwork supplied by Patrick Engelbert for Walk the Rosary. St. John's default 1892 frontispiece is US public domain, and Charles de la Fosse's *The Vision of St. John of the Cross* is available through The Met's CC0 Open Access program. The original local files are retained, and Next.js delivers proportional, compressed variants. Artwork rights are independent of the application code, and any adaptation of the Mehoffer image must honor its ShareAlike terms.
 
 Prayer Cards are digital-first. The separate prayer and portrait records can support future double-sided holy cards with print attribution, multiple card sizes, and US Letter or A4 sheets. Rosary Guide Cards have their own editor, layout, and print workflow.
 

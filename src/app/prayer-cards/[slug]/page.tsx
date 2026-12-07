@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PrayerCardReader } from "@/components/prayer-cards/PrayerCardReader";
+import { LittleFlowerSurprise } from "@/components/prayer-cards/little-flower/LittleFlowerSurprise";
 import styles from "@/components/prayer-cards/prayer-cards.module.css";
 import { getPrayerCardCollection, prayerCardCollections } from "@/content/prayer-cards/collections";
 
@@ -44,7 +45,14 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
       <div className={styles.container}>
         <header className={styles.collectionHeader}>
           <Link className={styles.backLink} href="/prayer-cards"><span aria-hidden="true">← </span>Prayer Cards</Link>
-          <h1>{collection.title}</h1>
+          {collection.slug === "st-therese-of-lisieux" ? (
+            <div className="flex items-center gap-2 sm:gap-4">
+              <h1>{collection.title}</h1>
+              <LittleFlowerSurprise />
+            </div>
+          ) : (
+            <h1>{collection.title}</h1>
+          )}
           {collection.religiousTitle ? <p className={styles.religiousTitle}>{collection.religiousTitle}</p> : null}
           <p className={styles.intro}>{collection.description}</p>
           {collection.facts ? (

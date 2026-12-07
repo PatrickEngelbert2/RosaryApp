@@ -7,7 +7,7 @@ export type DevotionalArtwork = {
   width: number;
   height: number;
   alt: string;
-  rights: "cc-by-sa-4.0" | "us-public-domain" | "ai-generated";
+  rights: "cc-by-sa-4.0" | "cc0" | "us-public-domain" | "ai-generated";
   license: string;
   licenseUrl?: string;
   sources: { label: string; href: string }[];
@@ -23,6 +23,7 @@ export type DevotionalPrayer = {
   source: {
     publication: string;
     author: string;
+    translator?: string;
     publisher: string;
     year: number;
     url: string;
@@ -44,7 +45,7 @@ export type PrayerCardCollection = {
   defaultPrayerId: string;
   artwork: [DevotionalArtwork, ...DevotionalArtwork[]];
   prayers: [DevotionalPrayer, ...DevotionalPrayer[]];
-  theme: "rose" | "marian";
+  theme: "rose" | "marian" | "carmelite";
   education: { question: string; answer: string }[];
   furtherReading?: { label: string; href: string };
 };

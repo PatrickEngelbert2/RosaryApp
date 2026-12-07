@@ -172,13 +172,20 @@ export function PrayerCardReader({ collection }: { collection: PrayerCardCollect
           <div>
             <h3>{artwork.title}{artwork.year ? `, ${artwork.year}` : ""}</h3>
             <p>{artwork.credit}. {artwork.licenseUrl ? <a href={artwork.licenseUrl}>{artwork.license}</a> : artwork.license}.</p>
-            <p>{artwork.modifications}</p>
             {artwork.sources.map((source) => <p key={source.href}><a href={source.href}>{source.label}</a></p>)}
           </div>
           <div>
             <h3>{prayer.title}</h3>
-            <p>Addressed to {collection.title}. Published in <cite>{prayer.source.publication}</cite>, {prayer.source.author} {prayer.source.publisher}, {prayer.source.year}, pp. {prayer.source.printedPages}.</p>
-            <p>{prayer.source.rightsNote} {prayer.source.note}</p>
+            <p>
+              {prayer.source.author}.
+              {prayer.source.translator ? ` Translated by ${prayer.source.translator}.` : ""}
+            </p>
+            <p>
+              <cite>{prayer.source.publication}</cite> ({prayer.source.publisher}, {prayer.source.year}),
+              pp. {prayer.source.printedPages}.
+            </p>
+            <p>{prayer.source.rightsNote}</p>
+            {prayer.source.note ? <p>{prayer.source.note}</p> : null}
             <p><a href={prayer.source.url}>View the original scan</a></p>
           </div>
         </div>
